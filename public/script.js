@@ -16,6 +16,13 @@ function isNoteUncontracted(note) {
     return note.uncontract === true || note.uncontract === 'true' || note.uncontract === 1 || note.uncontract === '1';
 }
 
+function canCurrentUserViewContractPayment(folder) {
+    const role = (typeof sessionStorage !== 'undefined') ? sessionStorage.getItem('role') : null;
+    if (role !== 'crew') return true;
+    const target = folder || currentFolder;
+    return Boolean(target && target.crewsViewContractPayment);
+}
+
 const ORIGINAL_FETCH = window.fetch;
 // Resolves the remote Node server address. Change this URL to your deployed server hostname when publishing to the App Store!
 const API_BASE_URL = (typeof window !== 'undefined' && (window.location.origin.startsWith('capacitor://') || window.location.origin.startsWith('file://') || !window.location.origin.startsWith('http')))
@@ -104,6 +111,7 @@ const TRANSLATIONS = {
   "zh": {
     "login": "登录",
     "username": "用户名",
+    "username_or_email": "用户名或电子邮箱",
     "password": "密码",
     "signup": "注册",
     "create_account": "创建账户",
@@ -125,17 +133,20 @@ const TRANSLATIONS = {
     "share_company_id_instruction": "请将此公司 ID 提供给加入本公司的经理、员工或其他管理员。",
     "copy_company_id": "复制公司 ID",
     "company_id_copied": "公司 ID 已复制到剪贴板！",
-    "email_placeholder_admin": "电子邮箱 * (管理员必填)",
-    "email_placeholder_optional": "电子邮箱 (邮箱或手机选填其一)",
+    "email_placeholder_required": "电子邮箱 * (必填)",
+    "email_placeholder_admin": "电子邮箱 * (必填)",
+    "email_placeholder_optional": "电子邮箱 * (必填)",
     "cell_phone_optional": "手机号码 (选填)",
-    "cellphone_placeholder_crew": "手机号码 (邮箱或手机选填其一)",
-    "contact_hint_admin": "管理员角色必须填写电子邮箱，手机号码为选填。",
-    "contact_hint_crew": "经理与员工角色必须填写电子邮箱或手机号码其中之一。",
-    "email_required_admin": "管理员角色必须填写电子邮箱！",
-    "contact_required_manager_crew": "经理和员工角色必须填写电子邮箱或手机号码其中之一！",
+    "cellphone_placeholder_crew": "手机号码 (选填)",
+    "contact_hint_all": "注册账号必须填写电子邮箱（用于接收密码重置邮件），手机号码为选填。",
+    "contact_hint_admin": "注册账号必须填写电子邮箱（用于接收密码重置邮件），手机号码为选填。",
+    "contact_hint_crew": "注册账号必须填写电子邮箱（用于接收密码重置邮件），手机号码为选填。",
+    "email_required": "请填写电子邮箱！",
+    "email_required_admin": "请填写电子邮箱！",
+    "contact_required_manager_crew": "请填写电子邮箱！",
     "reset_password": "重置密码",
-    "enter_username_to_reset": "输入您的用户名以重置密码：",
-    "enter_username": "请输入您的用户名",
+    "enter_username_to_reset": "输入您的用户名或电子邮箱以重置密码：",
+    "enter_username": "请输入您的用户名或电子邮箱",
     "submit": "提交",
     "set_new_password": "设置新密码",
     "new_password": "新密码",
@@ -311,8 +322,9 @@ const TRANSLATIONS = {
     "cannot_deactivate_self": "您不能禁用自己的管理员账户",
     "confirm_deactivate_user": "确定要禁用该员工账户吗？禁用后该员工将无法登录。",
     "confirm_activate_user": "确定要重新启用该员工账户吗？",
-    "confirm_reset_user_password": "确定要重置该用户的密码并为其分配临时密码吗？",
-    "temp_password_assigned": "临时密码已生成并发送！",
+    "confirm_reset_user_password": "确定要向该用户发送密码重置邮件吗？",
+    "reset_email_sent_success": "密码重置邮件已发送！",
+    "temp_password_assigned": "密码重置邮件已发送！",
     "note_content": "备注内容 *:",
     "item_price_optional": "项目价格 (选填):",
     "step1_review_add_notes": "审核与添加备注",
@@ -334,6 +346,7 @@ const TRANSLATIONS = {
   "en": {
     "login": "Login",
     "username": "Username",
+    "username_or_email": "Username or Email",
     "password": "Password",
     "signup": "Sign Up",
     "create_account": "Create Account",
@@ -355,17 +368,20 @@ const TRANSLATIONS = {
     "share_company_id_instruction": "Share this Company ID with Managers, Crew members, or other Admins to join your company.",
     "copy_company_id": "Copy Company ID",
     "company_id_copied": "Company ID copied to clipboard!",
-    "email_placeholder_admin": "Email Address * (Mandatory for Admin)",
-    "email_placeholder_optional": "Email Address (Email or Cell Phone required)",
+    "email_placeholder_required": "Email Address * (Required)",
+    "email_placeholder_admin": "Email Address * (Required)",
+    "email_placeholder_optional": "Email Address * (Required)",
     "cell_phone_optional": "Cell Phone (Optional)",
-    "cellphone_placeholder_crew": "Cell Phone (Email or Cell Phone required)",
-    "contact_hint_admin": "Admin role requires an Email address. Cell phone is optional.",
-    "contact_hint_crew": "Manager and Crew roles require either Email or Cell Phone.",
-    "email_required_admin": "Email is mandatory for Admin role.",
-    "contact_required_manager_crew": "Either email or cell phone is mandatory for Manager and Crew roles.",
+    "cellphone_placeholder_crew": "Cell Phone (Optional)",
+    "contact_hint_all": "Email address is required to sign up and receive password reset emails. Cell phone is optional.",
+    "contact_hint_admin": "Email address is required to sign up and receive password reset emails. Cell phone is optional.",
+    "contact_hint_crew": "Email address is required to sign up and receive password reset emails. Cell phone is optional.",
+    "email_required": "Email is required for registration.",
+    "email_required_admin": "Email is required for registration.",
+    "contact_required_manager_crew": "Email is required for registration.",
     "reset_password": "Reset Password",
-    "enter_username_to_reset": "Enter your username to reset password:",
-    "enter_username": "Please enter your username",
+    "enter_username_to_reset": "Enter your username or email to reset password:",
+    "enter_username": "Please enter your username or email",
     "submit": "Submit",
     "set_new_password": "Set New Password",
     "new_password": "New Password",
@@ -543,8 +559,9 @@ const TRANSLATIONS = {
     "cannot_deactivate_self": "You cannot deactivate your own admin account",
     "confirm_deactivate_user": "Are you sure you want to deactivate this user? They will not be able to log in.",
     "confirm_activate_user": "Are you sure you want to activate this user?",
-    "confirm_reset_user_password": "Are you sure you want to reset password for this user? A temporary password will be assigned and dispatched.",
-    "temp_password_assigned": "Temporary password assigned successfully!",
+    "confirm_reset_user_password": "Are you sure you want to send a password reset email to this user?",
+    "reset_email_sent_success": "Password reset email sent successfully!",
+    "temp_password_assigned": "Password reset email sent successfully!",
     "step1_review_add_notes": "Review & Add Notes",
     "step2_contract_details": "Contract Details",
     "step1_desc": "Review existing notes or add new notes with line item prices before proceeding to contract details.",
@@ -564,6 +581,7 @@ const TRANSLATIONS = {
   "es": {
     "login": "Iniciar Sesión",
     "username": "Usuario",
+    "username_or_email": "Usuario o Correo Electrónico",
     "password": "Contraseña",
     "signup": "Registrarse",
     "create_account": "Crear Cuenta",
@@ -585,17 +603,20 @@ const TRANSLATIONS = {
     "share_company_id_instruction": "Comparta este ID de Empresa con Gerentes, Personal u otros Admins para unirse a su empresa.",
     "copy_company_id": "Copiar ID de Empresa",
     "company_id_copied": "¡ID de Empresa copiado al portapapeles!",
-    "email_placeholder_admin": "Correo Electrónico * (Obligatorio para Admin)",
-    "email_placeholder_optional": "Correo Electrónico (Correo o Teléfono requerido)",
+    "email_placeholder_required": "Correo Electrónico * (Obligatorio)",
+    "email_placeholder_admin": "Correo Electrónico * (Obligatorio)",
+    "email_placeholder_optional": "Correo Electrónico * (Obligatorio)",
     "cell_phone_optional": "Teléfono Móvil (Opcional)",
-    "cellphone_placeholder_crew": "Teléfono Móvil (Correo o Teléfono requerido)",
-    "contact_hint_admin": "El rol de Administrador requiere correo electrónico. El teléfono es opcional.",
-    "contact_hint_crew": "Los roles de Gerente y Personal requieren correo electrónico o teléfono móvil.",
-    "email_required_admin": "El correo electrónico es obligatorio para el rol de Administrador.",
-    "contact_required_manager_crew": "Se requiere correo electrónico o teléfono móvil para los roles de Gerente y Personal.",
+    "cellphone_placeholder_crew": "Teléfono Móvil (Opcional)",
+    "contact_hint_all": "El correo electrónico es obligatorio para registrarse y restablecer la contraseña. El teléfono móvil es opcional.",
+    "contact_hint_admin": "El correo electrónico es obligatorio para registrarse y restablecer la contraseña. El teléfono móvil es opcional.",
+    "contact_hint_crew": "El correo electrónico es obligatorio para registrarse y restablecer la contraseña. El teléfono móvil es opcional.",
+    "email_required": "El correo electrónico es obligatorio para registrarse.",
+    "email_required_admin": "El correo electrónico es obligatorio para registrarse.",
+    "contact_required_manager_crew": "El correo electrónico es obligatorio para registrarse.",
     "reset_password": "Restablecer Contraseña",
-    "enter_username_to_reset": "Ingrese su nombre de usuario para restablecer la contraseña:",
-    "enter_username": "Por favor ingrese su nombre de usuario",
+    "enter_username_to_reset": "Ingrese su nombre de usuario o correo electrónico para restablecer la contraseña:",
+    "enter_username": "Por favor ingrese su nombre de usuario o correo electrónico",
     "submit": "Enviar",
     "set_new_password": "Establecer Nueva Contraseña",
     "new_password": "Nueva Contraseña",
@@ -773,8 +794,9 @@ const TRANSLATIONS = {
     "cannot_deactivate_self": "No puede desactivar su propia cuenta de administrador",
     "confirm_deactivate_user": "¿Está seguro de que desea desactivar a este usuario? No podrá iniciar sesión.",
     "confirm_activate_user": "¿Está seguro de que desea reactivar a este usuario?",
-    "confirm_reset_user_password": "¿Está seguro de que desea restablecer la contraseña de este usuario? Se asignará y enviará una contraseña temporal.",
-    "temp_password_assigned": "¡Contraseña temporal asignada y enviada exitosamente!",
+    "confirm_reset_user_password": "¿Está seguro de que desea enviar un correo de restablecimiento de contraseña a este usuario?",
+    "reset_email_sent_success": "¡Correo de restablecimiento de contraseña enviado exitosamente!",
+    "temp_password_assigned": "¡Correo de restablecimiento de contraseña enviado exitosamente!",
     "step1_review_add_notes": "Revisar y Agregar Notas",
     "step2_contract_details": "Detalles del Contrato",
     "step1_desc": "Revise las notas existentes o agregue nuevas notas con precios antes de continuar con los detalles del contrato.",
@@ -794,7 +816,7 @@ const TRANSLATIONS = {
 };
 
 function t(key, defaultValue = '') {
-    const lang = localStorage.getItem('lang') || 'zh';
+    const lang = localStorage.getItem('lang') || 'en';
     return (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || defaultValue || key;
 }
 
@@ -835,16 +857,9 @@ function updateSignupRoleHints() {
     const hintEl = document.getElementById('signup-role-contact-hint');
     if (!roleEl || !emailEl || !cellEl) return;
 
-    const role = roleEl.value;
-    if (role === 'admin') {
-        emailEl.placeholder = t('email_placeholder_admin', 'Email Address * (Mandatory for Admin)');
-        cellEl.placeholder = t('cell_phone_optional', 'Cell Phone (Optional)');
-        if (hintEl) hintEl.innerText = t('contact_hint_admin', 'Admin role requires an Email address. Cell phone is optional.');
-    } else {
-        emailEl.placeholder = t('email_placeholder_optional', 'Email Address (Email or Cell Phone required)');
-        cellEl.placeholder = t('cellphone_placeholder_crew', 'Cell Phone (Email or Cell Phone required)');
-        if (hintEl) hintEl.innerText = t('contact_hint_crew', 'Manager and Crew roles require either Email or Cell Phone.');
-    }
+    emailEl.placeholder = t('email_placeholder_required', 'Email Address * (Required)');
+    cellEl.placeholder = t('cell_phone_optional', 'Cell Phone (Optional)');
+    if (hintEl) hintEl.innerText = t('contact_hint_all', 'Email address is required to sign up and receive password reset emails. Cell phone is optional.');
     updateCompanyInputMode();
 }
 
@@ -1123,7 +1138,7 @@ async function loadWorkData() {
     const role = sessionStorage.getItem('role');
     let folder = null;
     if (currentFolderId) {
-        const directRes = await fetch(`/api/folder?id=${currentFolderId}`);
+        const directRes = await fetch(`/api/folder?id=${currentFolderId}&username=${encodeURIComponent(username || '')}`);
         if (directRes.ok) {
             const data = await directRes.json();
             folder = data.folder;
@@ -1136,8 +1151,10 @@ async function loadWorkData() {
     }
 
     if (folder) {
+        const canView = canCurrentUserViewContractPayment(folder);
+
         // Merge with in-memory currentFolder payments so newly added payments are never lost
-        if (currentFolder && String(currentFolder.id) === String(currentFolderId) && currentFolder.payments && Array.isArray(currentFolder.payments) && currentFolder.payments.length > 0) {
+        if (canView && currentFolder && String(currentFolder.id) === String(currentFolderId) && currentFolder.payments && Array.isArray(currentFolder.payments) && currentFolder.payments.length > 0) {
             if (!folder.payments) folder.payments = [];
             currentFolder.payments.forEach(p => {
                 if (!folder.payments.some(fp => String(fp.id) === String(p.id))) {
@@ -1149,14 +1166,10 @@ async function loadWorkData() {
 
         const contractsCol = document.getElementById('contracts-column');
         const paymentsCol = document.getElementById('payments-column');
-        if (role === 'crew') {
-            const canView = !!folder.crewsViewContractPayment;
-            if (contractsCol) contractsCol.style.display = canView ? 'block' : 'none';
-            if (paymentsCol) paymentsCol.style.display = canView ? 'block' : 'none';
-        } else {
-            if (contractsCol) contractsCol.style.display = 'block';
-            if (paymentsCol) paymentsCol.style.display = 'block';
-        }
+        const remainingBalanceContainer = document.getElementById('remaining-balance-container');
+        if (contractsCol) contractsCol.style.display = canView ? 'block' : 'none';
+        if (paymentsCol) paymentsCol.style.display = canView ? 'block' : 'none';
+        if (remainingBalanceContainer) remainingBalanceContainer.style.display = canView ? 'flex' : 'none';
         const select = document.getElementById('project-status-select');
         if (select) {
             select.value = folder.status || 'Draft';
@@ -1179,24 +1192,29 @@ async function loadWorkData() {
         }
 
         // Calculate and update Remaining Balance on top of work page
-        updateRemainingBalance(folder);
+        if (canView) {
+            updateRemainingBalance(folder);
+        } else {
+            const remainingBalanceEl = document.getElementById('remaining-balance-value');
+            if (remainingBalanceEl) remainingBalanceEl.innerText = '$0.00';
+        }
 
         // Toggle Add Contract button visibility
         const addContractBtn = document.getElementById('add-contract-btn');
         if (addContractBtn) {
-            addContractBtn.style.display = (folder.status === 'Draft' || folder.status === 'Signed_Unpaid') ? 'inline-block' : 'none';
+            addContractBtn.style.display = (canView && (folder.status === 'Draft' || folder.status === 'Signed_Unpaid')) ? 'inline-block' : 'none';
         }
 
         // Toggle Add Change Order button visibility
         const addChangeOrderBtn = document.getElementById('add-change-order-btn');
         if (addChangeOrderBtn) {
-            addChangeOrderBtn.style.display = (folder.status === 'Signed_Unpaid' || folder.status === 'Sent to Client') ? 'inline-block' : 'none';
+            addChangeOrderBtn.style.display = (canView && (folder.status === 'Signed_Unpaid' || folder.status === 'Sent to Client')) ? 'inline-block' : 'none';
         }
 
         // Toggle Termination Doc banner visibility
         const termDisplay = document.getElementById('termination-doc-display');
         if (termDisplay) {
-            if (folder.status === 'Terminated' && folder.terminationDoc) {
+            if (canView && folder.status === 'Terminated' && folder.terminationDoc) {
                 termDisplay.classList.remove('hidden');
                 document.getElementById('term-doc-text').innerText = folder.terminationDoc.text || '';
                 document.getElementById('term-doc-sig').src = folder.terminationDoc.signature || '';
@@ -1207,14 +1225,22 @@ async function loadWorkData() {
         }
     }
 
-    // Render Contracts
-    loadContracts();
+    const canViewFinal = canCurrentUserViewContractPayment(currentFolder);
+    if (canViewFinal) {
+        // Render Contracts
+        loadContracts();
 
-    // Render Payments directly using currentFolder
-    renderPayments(currentFolder);
+        // Render Payments directly using currentFolder
+        renderPayments(currentFolder);
+    } else {
+        const contractsList = document.getElementById('contracts-list');
+        if (contractsList) contractsList.innerHTML = '';
+        const paymentsList = document.getElementById('payments-list');
+        if (paymentsList) paymentsList.innerHTML = '';
+    }
 
     // Call your existing loadNotes logic
-    loadNotes(true);
+    loadNotes(false);
 }
 
 async function loadPayments(forceFetch = false) {
@@ -1223,8 +1249,9 @@ async function loadPayments(forceFetch = false) {
         return;
     }
     let folder = currentFolder;
+    const username = sessionStorage.getItem('username');
     if (currentFolderId) {
-        const directRes = await fetch(`/api/folder?id=${currentFolderId}`);
+        const directRes = await fetch(`/api/folder?id=${currentFolderId}&username=${encodeURIComponent(username || '')}`);
         if (directRes.ok) {
             const data = await directRes.json();
             folder = data.folder;
@@ -1431,14 +1458,8 @@ async function signup(event) {
 
         if (!user || !pass) return alert("Please fill in all fields");
 
-        if (role === 'admin') {
-            if (!email) {
-                return alert(t('email_required_admin', "Email is mandatory for Admin role."));
-            }
-        } else if (role === 'manager' || role === 'crew') {
-            if (!email && !cellphone) {
-                return alert(t('contact_required_manager_crew', "Either email or cell phone is mandatory for Manager and Crew roles."));
-            }
+        if (!email) {
+            return alert(t('email_required', "Email is required for registration."));
         }
 
         let isNewCompany = false;
@@ -1535,45 +1556,29 @@ async function requestPasswordReset(event) {
             if (msgEl) {
                 msgEl.style.display = 'block';
                 if (res.ok) {
-                    if (result.role === 'admin' || result.role === 'super admin') {
-                        if (result.simulated) {
-                            msgEl.style.backgroundColor = '#fffbeb';
-                            msgEl.style.color = '#92400e';
-                            msgEl.style.border = '1px solid #fde68a';
-                            msgEl.innerHTML = `
-                                <strong>⚠️ ${t('email_simulated_notice', 'Email delivery is currently in simulation mode (RESEND_API_KEY is not set in Vercel):')}</strong><br>
-                                <span style="font-size: 13px; color: #78350f;">Recipient: ${escapeHtml(result.email)}</span><br>
-                                <div style="margin-top: 10px; padding: 8px; background: #ffffff; border: 1px dashed #f59e0b; border-radius: 4px;">
-                                    <strong>${t('direct_reset_link', 'Direct Password Reset Link:')}</strong><br>
-                                    <a href="${result.resetLink}" style="color: #2563eb; font-weight: bold; word-break: break-all; text-decoration: underline;">${escapeHtml(result.resetLink)}</a>
-                                </div>
-                            `;
-                        } else {
-                            msgEl.style.backgroundColor = '#ecfdf5';
-                            msgEl.style.color = '#065f46';
-                            msgEl.style.border = '1px solid #a7f3d0';
-                            msgEl.innerHTML = `<strong>✓ ${t('reset_link_sent', 'A password reset link has been sent to your email:')}</strong><br><span style="color: #047857; word-break: break-all;">${result.email}</span>`;
-                        }
+                    if (result.simulated) {
+                        msgEl.style.backgroundColor = '#fffbeb';
+                        msgEl.style.color = '#92400e';
+                        msgEl.style.border = '1px solid #fde68a';
+                        msgEl.innerHTML = `
+                            <strong>⚠️ ${t('email_simulated_notice', 'Email delivery is currently in simulation mode (RESEND_API_KEY is not set in Vercel):')}</strong><br>
+                            <span style="font-size: 13px; color: #78350f;">Recipient: ${escapeHtml(result.email)}</span><br>
+                            <div style="margin-top: 10px; padding: 8px; background: #ffffff; border: 1px dashed #f59e0b; border-radius: 4px;">
+                                <strong>${t('direct_reset_link', 'Direct Password Reset Link:')}</strong><br>
+                                <a href="${result.resetLink}" style="color: #2563eb; font-weight: bold; word-break: break-all; text-decoration: underline;">${escapeHtml(result.resetLink)}</a>
+                            </div>
+                        `;
                     } else {
-                        // Crew or Manager
-                        msgEl.style.backgroundColor = '#eff6ff';
-                        msgEl.style.color = '#1e40af';
-                        msgEl.style.border = '1px solid #bfdbfe';
-                        let adminInfoHtml = '';
-                        if (result.adminDetails && result.adminDetails.length > 0) {
-                            adminInfoHtml = result.adminDetails.map(a => `• <strong>${a.fullname}</strong> (${a.username}): <a href="mailto:${a.email}?subject=FieldSync%20Password%20Reset%20Request%20for%20${encodeURIComponent(username)}" style="color: #2563eb; text-decoration: underline;">${a.email || t('no_email_listed', 'No email listed')}</a>`).join('<br>');
-                        } else if (result.adminEmails && result.adminEmails.length > 0) {
-                            adminInfoHtml = result.adminEmails.map(em => `<a href="mailto:${em}?subject=FieldSync%20Password%20Reset%20Request%20for%20${encodeURIComponent(username)}" style="color: #2563eb; text-decoration: underline;">${em}</a>`).join(', ');
-                        } else {
-                            adminInfoHtml = `<em>${t('contact_company_admin', 'Please contact your company administrator.')}</em>`;
-                        }
-                        msgEl.innerHTML = `<div><strong>ℹ️ ${t('contact_admin_for_reset', 'Please contact your company administrator to reset your password:')}</strong></div><div style="margin-top: 8px;">${adminInfoHtml}</div>`;
+                        msgEl.style.backgroundColor = '#ecfdf5';
+                        msgEl.style.color = '#065f46';
+                        msgEl.style.border = '1px solid #a7f3d0';
+                        msgEl.innerHTML = `<strong>✓ ${t('reset_link_sent', 'A password reset link has been sent to your email:')}</strong><br><span style="color: #047857; word-break: break-all;">${escapeHtml(result.email)}</span>`;
                     }
                 } else {
                     msgEl.style.backgroundColor = '#fef2f2';
                     msgEl.style.color = '#991b1b';
                     msgEl.style.border = '1px solid #fecaca';
-                    msgEl.innerHTML = `<strong>⚠️ ${result.message || 'Error processing password reset request'}</strong>`;
+                    msgEl.innerHTML = `<strong>⚠️ ${escapeHtml(result.message || 'Error processing password reset request')}</strong>`;
                 }
             }
         } catch (err) {
@@ -1710,7 +1715,7 @@ function navigate(view, pushState = true) {
         window.history.pushState({ view: view }, '', '#' + view);
     }
 
-    const currentLang = localStorage.getItem('lang') || 'zh';
+    const currentLang = localStorage.getItem('lang') || 'en';
     applyTranslations(currentLang);
     updateAppLogoLink();
 
@@ -1757,18 +1762,14 @@ function navigate(view, pushState = true) {
         const role = sessionStorage.getItem('role');
         const contractsCol = document.getElementById('contracts-column');
         const paymentsCol = document.getElementById('payments-column');
+        const remainingBalanceContainer = document.getElementById('remaining-balance-container');
         const addNoteBtn = document.getElementById('add-note-btn');
 
-        if (role === 'crew') {
-            const canView = currentFolder && !!currentFolder.crewsViewContractPayment;
-            if (contractsCol) contractsCol.style.display = canView ? 'block' : 'none';
-            if (paymentsCol) paymentsCol.style.display = canView ? 'block' : 'none';
-            if (addNoteBtn) addNoteBtn.style.display = 'inline-block';
-        } else {
-            if (contractsCol) contractsCol.style.display = 'block';
-            if (paymentsCol) paymentsCol.style.display = 'block';
-            if (addNoteBtn) addNoteBtn.style.display = 'inline-block';
-        }
+        const canView = canCurrentUserViewContractPayment(currentFolder);
+        if (contractsCol) contractsCol.style.display = canView ? 'block' : 'none';
+        if (paymentsCol) paymentsCol.style.display = canView ? 'block' : 'none';
+        if (remainingBalanceContainer) remainingBalanceContainer.style.display = canView ? 'flex' : 'none';
+        if (addNoteBtn) addNoteBtn.style.display = 'inline-block';
 
         const backBtn = document.getElementById('work-back-btn');
         if (backBtn) {
@@ -1783,22 +1784,54 @@ function navigate(view, pushState = true) {
 
         document.getElementById('work-view').classList.remove('hidden');
     } else if (view === 'add-note') {
+        const canView = canCurrentUserViewContractPayment(currentFolder);
         document.getElementById('note-text').value = '';
         const priceInput = document.getElementById('note-price');
         if (priceInput) priceInput.value = '';
+        const priceContainer = document.getElementById('note-price-container');
+        if (priceContainer) priceContainer.style.display = canView ? 'block' : 'none';
         const uncontractInput = document.getElementById('note-uncontract');
-        if (uncontractInput) uncontractInput.checked = false;
+        const uncontractContainer = document.getElementById('note-uncontract-container');
+        if (uncontractInput) {
+            if (!canView) {
+                uncontractInput.checked = true;
+                uncontractInput.disabled = true;
+            } else {
+                uncontractInput.checked = false;
+                uncontractInput.disabled = false;
+            }
+        }
+        if (uncontractContainer) {
+            uncontractContainer.style.opacity = canView ? '1' : '0.75';
+            uncontractContainer.title = canView ? '' : 'Crew members can only add uncontracted notes on this project';
+        }
         const previewContainer = document.getElementById('note-photos-preview-container');
         if (previewContainer) previewContainer.innerHTML = '';
         notePhotosData = [];
         document.getElementById('add-note-view').classList.remove('hidden');
     } else if (view === 'contract-preview') {
+        if (!canCurrentUserViewContractPayment(currentFolder)) {
+            navigate('work', false);
+            return;
+        }
         document.getElementById('contract-preview-view').classList.remove('hidden');
     } else if (view === 'final-contract-preview') {
+        if (!canCurrentUserViewContractPayment(currentFolder)) {
+            navigate('work', false);
+            return;
+        }
         document.getElementById('final-contract-preview-view').classList.remove('hidden');
     } else if (view === 'contract-signature') {
+        if (!canCurrentUserViewContractPayment(currentFolder)) {
+            navigate('work', false);
+            return;
+        }
         document.getElementById('contract-signature-view').classList.remove('hidden');
     } else if (view === 'add-contract') {
+        if (!canCurrentUserViewContractPayment(currentFolder)) {
+            navigate('work', false);
+            return;
+        }
         document.getElementById('add-contract-view').classList.remove('hidden');
         
         const step2Title = document.getElementById('add-contract-step2-title');
@@ -1848,8 +1881,12 @@ function navigate(view, pushState = true) {
             goToContractStep1();
         }
 
-        applyTranslations(localStorage.getItem('lang') || 'zh');
+        applyTranslations(localStorage.getItem('lang') || 'en');
     } else if (view === 'add-payment') {
+        if (!canCurrentUserViewContractPayment(currentFolder)) {
+            navigate('work', false);
+            return;
+        }
         document.getElementById('add-payment-view').classList.remove('hidden');
         document.getElementById('payment-amount').value = '';
         document.getElementById('payment-date').valueAsDate = new Date();
@@ -1900,7 +1937,7 @@ function navigate(view, pushState = true) {
 // Updated Login function to "redirect"
 async function login(event) {
     return withButtonLock(event, async () => {
-        const user = document.getElementById('user').value;
+        const user = document.getElementById('user').value.trim();
         const pass = document.getElementById('pass').value;
 
         const res = await fetch('/api/login', {
@@ -2035,9 +2072,11 @@ async function openFolder(folderId, folderName) {
 async function saveNote(event) {
     return withButtonLock(event, async () => {
         const content = document.getElementById('note-text').value;
-        const price = document.getElementById('note-price').value.trim();
+        const canView = canCurrentUserViewContractPayment(currentFolder);
+        const priceEl = document.getElementById('note-price');
+        const price = canView ? (priceEl ? priceEl.value.trim() : '') : '';
         const uncontractEl = document.getElementById('note-uncontract');
-        const uncontract = uncontractEl ? uncontractEl.checked : false;
+        const uncontract = canView ? (uncontractEl ? uncontractEl.checked : false) : true;
         const username = sessionStorage.getItem('username');
 
         if (!content && notePhotosData.length === 0) return alert("Note content or photos cannot be empty");
@@ -2057,14 +2096,16 @@ async function saveNote(event) {
 
         if (res.ok) {
             document.getElementById('note-text').value = ''; // Clear input
-            document.getElementById('note-price').value = ''; // Clear input
-            const uncontractInput = document.getElementById('note-uncontract');
-            if (uncontractInput) uncontractInput.checked = false;
+            if (priceEl) priceEl.value = ''; // Clear input
+            if (uncontractEl) uncontractEl.checked = !canView;
             const previewContainer = document.getElementById('note-photos-preview-container');
             if (previewContainer) previewContainer.innerHTML = '';
             notePhotosData = [];
             navigate('work');
             loadWorkData();
+        } else {
+            const err = await res.json().catch(() => ({}));
+            alert(err.message || "Failed to save note");
         }
     });
 }
@@ -2075,7 +2116,7 @@ async function loadNotes(forceFetch = false) {
     let folder = (!forceFetch && currentFolder && String(currentFolder.id) === String(currentFolderId)) ? currentFolder : null;
     if (!folder) {
         if (currentFolderId) {
-            const directRes = await fetch(`/api/folder?id=${currentFolderId}`);
+            const directRes = await fetch(`/api/folder?id=${currentFolderId}&username=${encodeURIComponent(username || '')}`);
             if (directRes.ok) {
                 const data = await directRes.json();
                 folder = data.folder;
@@ -2090,6 +2131,7 @@ async function loadNotes(forceFetch = false) {
         }
     }
     const container = document.getElementById('notes-list');
+    const canViewFinancials = canCurrentUserViewContractPayment(folder);
 
     if (folder && folder.notes && folder.notes.length > 0) {
         container.innerHTML = folder.notes.map(note => {
@@ -2102,7 +2144,7 @@ async function loadNotes(forceFetch = false) {
             <div style="border-bottom: 1px solid #ddd; padding: 15px 10px; margin-bottom: 10px; background: #fafafa; border-radius: 6px;">
                 <p style="margin: 0 0 8px 0; font-size: 15px; font-weight: 500;">
                     ${escapeHtml(note.content)}
-                    ${note.price ? `<span style="margin-left: 10px; font-size: 12px; padding: 2px 6px; background: #e0f2fe; color: #0369a1; border-radius: 4px; font-weight: bold; white-space: nowrap;">$${note.price}</span>` : ''}
+                    ${(canViewFinancials && note.price) ? `<span style="margin-left: 10px; font-size: 12px; padding: 2px 6px; background: #e0f2fe; color: #0369a1; border-radius: 4px; font-weight: bold; white-space: nowrap;">$${note.price}</span>` : ''}
                     ${isNoteUncontracted(note) ? `<span style="margin-left: 8px; font-size: 10px; padding: 2px 6px; background: #f1f5f9; color: #475569; border-radius: 4px; font-weight: bold; white-space: nowrap;">${t('uncontracted_badge', 'Uncontracted')}</span>` : ''}
                 </p>
                 ${note.photos && note.photos.length > 0 ? `
@@ -2184,7 +2226,7 @@ async function loadContracts() {
         const folders = await res.json().catch(() => []);
         folder = folders.find(f => String(f.id) === String(currentFolderId));
         if (!folder && currentFolderId) {
-            const directRes = await fetch(`/api/folder?id=${currentFolderId}`);
+            const directRes = await fetch(`/api/folder?id=${currentFolderId}&username=${encodeURIComponent(username || '')}`);
             if (directRes.ok) {
                 const data = await directRes.json();
                 folder = data.folder;
@@ -2347,7 +2389,7 @@ function initVoiceInput() {
         const rec = new SpeechRecognition();
         rec.continuous = false;
         rec.interimResults = false;
-        rec.lang = navigator.language || 'zh-CN';
+        rec.lang = navigator.language || 'en-US';
 
         let isListening = false;
 
@@ -2474,7 +2516,7 @@ function switchAdminTab(tabName) {
         loadCompanyPeople();
     }
 
-    applyTranslations(localStorage.getItem('lang') || 'zh');
+    applyTranslations(localStorage.getItem('lang') || 'en');
 }
 
 async function loadCompanyPeople() {
@@ -2614,7 +2656,7 @@ async function toggleUserActiveStatus(username, activate, event) {
 }
 
 async function adminResetUserPassword(username, event) {
-    const confirmMsg = t('confirm_reset_user_password', 'Are you sure you want to reset password for this user? A temporary password will be assigned and dispatched.');
+    const confirmMsg = t('confirm_reset_user_password', 'Are you sure you want to send a password reset email to this user?');
     if (!confirm(confirmMsg)) {
         return;
     }
@@ -2631,15 +2673,19 @@ async function adminResetUserPassword(username, event) {
 
             const data = await res.json();
             if (!res.ok || !data.success) {
-                alert(data.message || "Failed to reset password");
+                alert(data.message || "Failed to send password reset email");
                 return;
             }
 
-            const alertHeading = t('temp_password_assigned', 'Temporary password assigned successfully!');
-            alert(`${alertHeading}\n\n${data.message || ''}\n\nUser: ${data.username}\nTemporary Password: ${data.tempPassword}`);
+            const alertHeading = t('reset_email_sent_success', 'Password reset email sent successfully!');
+            if (data.simulated && data.resetLink) {
+                alert(`${alertHeading}\n\n${data.message || ''}\n\nUser: ${data.username}\nEmail: ${data.email}\nReset Link: ${data.resetLink}`);
+            } else {
+                alert(`${alertHeading}\n\nUser: ${data.username}\nEmail: ${data.email}`);
+            }
         } catch (err) {
             console.error("adminResetUserPassword error:", err);
-            alert("Network error resetting password");
+            alert("Network error sending password reset email");
         }
     });
 }
@@ -3832,7 +3878,7 @@ function confirmPreviewItems() {
     fetch(API_BASE_URL + '/api/project/update-notes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ folderId: currentFolderId, notes: notesPayload })
+        body: JSON.stringify({ folderId: currentFolderId, notes: notesPayload, username: sessionStorage.getItem('username') })
     }).then(res => {
         if (res.ok) {
             loadWorkData();
@@ -4031,7 +4077,7 @@ async function saveStep1Note(event) {
             step1NotePhotosData = [];
 
             // Refresh current folder
-            const directRes = await fetch(`/api/folder?id=${currentFolderId}`);
+            const directRes = await fetch(`/api/folder?id=${currentFolderId}&username=${encodeURIComponent(username || '')}`);
             if (directRes.ok) {
                 const data = await directRes.json();
                 currentFolder = data.folder;
@@ -4049,10 +4095,11 @@ async function saveStep1Note(event) {
 async function toggleNoteUncontract(noteId, event) {
     if (event) event.stopPropagation();
     try {
+        const username = sessionStorage.getItem('username');
         const res = await fetch('/api/note/toggle-uncontract', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ folderId: currentFolderId, noteId: noteId })
+            body: JSON.stringify({ folderId: currentFolderId, noteId: noteId, username: username })
         });
         if (res.ok) {
             const data = await res.json();
@@ -4061,7 +4108,7 @@ async function toggleNoteUncontract(noteId, event) {
                 if (note) note.uncontract = data.uncontract;
             }
             // Always refresh folder from server for true state
-            const directRes = await fetch(`/api/folder?id=${currentFolderId}`);
+            const directRes = await fetch(`/api/folder?id=${currentFolderId}&username=${encodeURIComponent(username || '')}`);
             if (directRes.ok) {
                 const fData = await directRes.json();
                 currentFolder = fData.folder;
@@ -4077,8 +4124,9 @@ async function toggleNoteUncontract(noteId, event) {
 }
 
 async function renderContractNotesReview() {
+    const username = sessionStorage.getItem('username');
     if (!currentFolder && currentFolderId) {
-        const directRes = await fetch(`/api/folder?id=${currentFolderId}`);
+        const directRes = await fetch(`/api/folder?id=${currentFolderId}&username=${encodeURIComponent(username || '')}`);
         if (directRes.ok) {
             const data = await directRes.json();
             currentFolder = data.folder;
@@ -4317,7 +4365,7 @@ window.addEventListener('DOMContentLoaded', () => {
     let userParam = resetParams.username;
 
     // Load translation pref
-    const lang = localStorage.getItem('lang') || 'zh';
+    const lang = localStorage.getItem('lang') || 'en';
     applyTranslations(lang);
 
     if (tokenParam && userParam) {

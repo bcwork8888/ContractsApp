@@ -89,4 +89,26 @@ describe('Data Layer Unit Tests (db.js)', () => {
         expect(activeParsed.deactivated).toBeUndefined();
         expect(activeParsed.denied).toBeUndefined();
     });
+
+    test('formatProjectBillingAddress & parseProjectBillingAddress - should serialize and deserialize crewsViewContractPayment alongside payments', () => {
+        const payments = [{ id: 1, amount: 500, date: '2026-12-01', method: 'Cash', depositPaidFull: true, notes: 'Deposit' }];
+
+        const serializedFalse = db.formatProjectBillingAddress('123 Billing Rd', payments, 'Deposit Paid', false);
+        const parsedFalse = db.parseProjectBillingAddress(serializedFalse);
+        expect(parsedFalse.billingAddress).toBe('123 Billing Rd');
+        expect(parsedFalse.payments).toHaveLength(1);
+        expect(parsedFalse.paymentStatus).toBe('Deposit Paid');
+        expect(parsedFalse.crewsViewContractPayment).toBe(false);
+
+        const serializedTrue = db.formatProjectBillingAddress('123 Billing Rd', payments, 'Deposit Paid', true);
+        const parsedTrue = db.parseProjectBillingAddress(serializedTrue);
+        expect(parsedTrue.billingAddress).toBe('123 Billing Rd');
+        expect(parsedTrue.crewsViewContractPayment).toBe(true);
+
+        // Empty billing address should not leak metadata back into billingAddress
+        const serializedEmptyAddr = db.formatProjectBillingAddress('', [], 'N/A', false);
+        const parsedEmptyAddr = db.parseProjectBillingAddress(serializedEmptyAddr);
+        expect(parsedEmptyAddr.billingAddress).toBe('');
+        expect(parsedEmptyAddr.crewsViewContractPayment).toBe(false);
+    });
 });

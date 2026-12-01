@@ -81,7 +81,7 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
             expect(res.body.message).toMatch(/email is mandatory/i);
         });
 
-        test('POST /api/signup - should reject manager registration without either email or cellphone', async () => {
+        test('POST /api/signup - should reject manager registration without email', async () => {
             const res = await request(app)
                 .post('/api/signup')
                 .send({
@@ -89,15 +89,16 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
                     password: 'password123',
                     fullname: 'Manager No Contact',
                     company: 'Demo Company',
-                    role: 'manager'
+                    role: 'manager',
+                    cellphone: '555-000-1111'
                 });
 
             expect(res.statusCode).toBe(400);
             expect(res.body.success).toBe(false);
-            expect(res.body.message).toMatch(/either email or cell phone is mandatory/i);
+            expect(res.body.message).toMatch(/email is mandatory/i);
         });
 
-        test('POST /api/signup - should reject crew registration without either email or cellphone', async () => {
+        test('POST /api/signup - should reject crew registration without email (even with cellphone)', async () => {
             const res = await request(app)
                 .post('/api/signup')
                 .send({
@@ -105,12 +106,13 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
                     password: 'password123',
                     fullname: 'Crew No Contact',
                     company: 'Demo Company',
-                    role: 'crew'
+                    role: 'crew',
+                    cellphone: '987-654-3210'
                 });
 
             expect(res.statusCode).toBe(400);
             expect(res.body.success).toBe(false);
-            expect(res.body.message).toMatch(/either email or cell phone is mandatory/i);
+            expect(res.body.message).toMatch(/email is mandatory/i);
         });
 
         test('POST /api/signup - should handle new admin registration with email', async () => {
@@ -148,16 +150,16 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
             expect(res.body.pendingApproval).toBe(true);
         });
 
-        test('POST /api/signup - should handle crew registration with cellphone only', async () => {
+        test('POST /api/signup - should handle crew registration with email only (cellphone optional)', async () => {
             const res = await request(app)
                 .post('/api/signup')
                 .send({
-                    username: `crew_phone_${Date.now()}`,
+                    username: `crew_email_${Date.now()}`,
                     password: 'password123',
-                    fullname: 'Crew Phone Only',
+                    fullname: 'Crew Email Only',
                     company: 'Demo Company',
                     role: 'crew',
-                    cellphone: '987-654-3210'
+                    email: 'crew.only@example.com'
                 });
 
             expect(res.statusCode).toBe(200);
@@ -237,6 +239,7 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
                     fullname: 'Delta Crew 1',
                     companyId: companyId,
                     role: 'crew',
+                    email: `${crew1}@example.com`,
                     cellphone: '555-123-4567',
                     isNewCompany: false
                 });
@@ -256,6 +259,7 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
                     fullname: 'Invalid Crew',
                     companyId: 'CID-NONEXISTENT999',
                     role: 'crew',
+                    email: `${crewInvalid}@example.com`,
                     cellphone: '555-999-0000',
                     isNewCompany: false
                 });
@@ -276,6 +280,32 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
             expect(res.statusCode).toBe(200);
             expect(res.body.success).toBe(true);
             expect(res.body.username.toLowerCase()).toBe(testUsername.toLowerCase());
+        });
+
+        test('POST /api/login - should authenticate existing user by email (case-insensitive)', async () => {
+            // Login passing email in username field (matching UI input)
+            const res1 = await request(app)
+                .post('/api/login')
+                .send({
+                    username: 'ALICE@EXAMPLE.COM',
+                    password: testPassword
+                });
+
+            expect(res1.statusCode).toBe(200);
+            expect(res1.body.success).toBe(true);
+            expect(res1.body.username.toLowerCase()).toBe(testUsername.toLowerCase());
+
+            // Login passing email in email field
+            const res2 = await request(app)
+                .post('/api/login')
+                .send({
+                    email: 'alice@example.com',
+                    password: testPassword
+                });
+
+            expect(res2.statusCode).toBe(200);
+            expect(res2.body.success).toBe(true);
+            expect(res2.body.username.toLowerCase()).toBe(testUsername.toLowerCase());
         });
 
         test('POST /api/login - should reject invalid credentials', async () => {
@@ -553,15 +583,17 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
 
             const companyId = adminSignupRes.body.companyId;
 
-            // Create a crew user in the same company
+            // Create a crew user in the same company (email required)
             await request(app).post('/api/signup').send({
                 username: crewUser,
                 password: 'crewPassword1',
                 fullname: 'Crew Worker',
                 companyId: companyId,
                 role: 'crew',
+                email: 'crew.resetter@example.com',
                 cellphone: '555-1234'
             });
+            await request(app).post('/api/admin/approve-user').send({ username: crewUser });
         });
 
         test('POST /api/request-password-reset - should return 404 for non-existent user', async () => {
@@ -627,7 +659,7 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
             expect(loginRes.body.success).toBe(true);
         });
 
-        test('POST /api/request-password-reset - for Crew/Manager, should display admin contact message with email', async () => {
+        test('POST /api/request-password-reset - for Crew/Manager, should send reset link to their email and allow resetting password', async () => {
             const res = await request(app)
                 .post('/api/request-password-reset')
                 .send({ username: crewUser });
@@ -635,8 +667,29 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
             expect(res.statusCode).toBe(200);
             expect(res.body.success).toBe(true);
             expect(res.body.role).toBe('crew');
-            expect(res.body.adminEmails).toContain('admin.resetter@example.com');
-            expect(res.body.message).toContain('admin.resetter@example.com');
+            expect(res.body.email).toBe('crew.resetter@example.com');
+            expect(res.body.resetLink).toBeDefined();
+            expect(res.body.tempPassword).toBeUndefined();
+
+            const url = new URL(res.body.resetLink);
+            const crewToken = url.searchParams.get('token');
+            expect(crewToken).toBeTruthy();
+
+            const confirmRes = await request(app)
+                .post('/api/reset-password')
+                .send({
+                    username: crewUser,
+                    token: crewToken,
+                    newPassword: 'crewNewPassword99'
+                });
+            expect(confirmRes.statusCode).toBe(200);
+            expect(confirmRes.body.success).toBe(true);
+
+            const loginRes = await request(app)
+                .post('/api/login')
+                .send({ username: crewUser, password: 'crewNewPassword99' });
+            expect(loginRes.statusCode).toBe(200);
+            expect(loginRes.body.success).toBe(true);
         });
     });
 
@@ -664,6 +717,7 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
                 fullname: 'Crew People Test',
                 companyId: companyId,
                 role: 'crew',
+                email: 'crew.people@example.com',
                 cellphone: '555-9876'
             });
 
@@ -725,24 +779,38 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
             expect(loginRes.body.success).toBe(true);
         });
 
-        test('POST /api/admin/reset-user-password - should assign temp password and send to contact', async () => {
+        test('POST /api/admin/reset-user-password - should send password reset link email without assigning a temp password', async () => {
             const resetRes = await request(app)
                 .post('/api/admin/reset-user-password')
                 .send({ username: crewUser });
 
             expect(resetRes.statusCode).toBe(200);
             expect(resetRes.body.success).toBe(true);
-            expect(resetRes.body.tempPassword).toBeDefined();
-            expect(resetRes.body.tempPassword).toMatch(/^Temp-[A-Z0-9]{6}$/);
-            expect(resetRes.body.channel).toBe('cellphone');
-            expect(resetRes.body.destination).toBe('555-9876');
+            expect(resetRes.body.tempPassword).toBeUndefined();
+            expect(resetRes.body.channel).toBe('email');
+            expect(resetRes.body.email).toBe('crew.people@example.com');
+            expect(resetRes.body.destination).toBe('crew.people@example.com');
+            expect(resetRes.body.resetLink).toBeDefined();
 
-            const tempPass = resetRes.body.tempPassword;
+            // Extract token from resetLink and verify user can complete password reset
+            const url = new URL(resetRes.body.resetLink);
+            const resetToken = url.searchParams.get('token');
+            expect(resetToken).toBeTruthy();
 
-            // Attempt login with temporary password - should succeed
+            const confirmRes = await request(app)
+                .post('/api/reset-password')
+                .send({
+                    username: crewUser,
+                    token: resetToken,
+                    newPassword: 'crewAdminResetPass2026'
+                });
+            expect(confirmRes.statusCode).toBe(200);
+            expect(confirmRes.body.success).toBe(true);
+
+            // Attempt login with new password - should succeed
             const loginRes = await request(app)
                 .post('/api/login')
-                .send({ username: crewUser, password: tempPass });
+                .send({ username: crewUser, password: 'crewAdminResetPass2026' });
 
             expect(loginRes.statusCode).toBe(200);
             expect(loginRes.body.success).toBe(true);
@@ -758,6 +826,7 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
                 fullname: 'Denied Crew Candidate',
                 companyId: companyId,
                 role: 'crew',
+                email: `${deniedCrewUser}@example.com`,
                 cellphone: '555-4321'
             });
             expect(signupRes.statusCode).toBe(200);
@@ -1046,6 +1115,7 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
                 fullname: 'Note Crew Worker',
                 companyId: companyId,
                 role: 'crew',
+                email: `crew_${timestamp}@example.com`,
                 cellphone: '555-9090'
             });
             expect(crewRes.statusCode).toBe(200);

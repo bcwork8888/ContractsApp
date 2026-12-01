@@ -80,15 +80,18 @@ Tip: Add RESEND_API_KEY=re_... in your .env file to send real emails.
 }
 
 /**
- * Send password reset link email to an Admin
+ * Send password reset link email to a user
  */
-async function sendPasswordResetEmail({ to, username, fullname, resetLink }) {
-    const displayName = fullname || username || 'Admin';
+async function sendPasswordResetEmail({ to, username, fullname, resetLink, initiatedByAdmin = false }) {
+    const displayName = fullname || username || 'User';
     const subject = 'FieldSync Password Reset Link';
+    const introLine = initiatedByAdmin
+        ? 'Your company administrator initiated a password reset for your FieldSync account.'
+        : 'You requested a password reset for your FieldSync account.';
 
     const text = `Hello ${displayName},
 
-You requested a password reset for your FieldSync Admin account.
+${introLine}
 Please click the link below to set a new password:
 
 ${resetLink}
@@ -122,7 +125,7 @@ The FieldSync Team`;
         <h2 style="margin: 0 0 16px 0; color: #0f172a; font-size: 18px; font-weight: 600;">Password Reset Request</h2>
         <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.5; color: #334155;">Hello <strong>${displayName}</strong>,</p>
         <p style="margin: 0 0 24px 0; font-size: 14.5px; line-height: 1.6; color: #475569;">
-          You requested a password reset for your FieldSync Admin account. Click the button below to choose a new password:
+          ${introLine} Click the button below to choose a new password:
         </p>
 
         <!-- CTA Button -->

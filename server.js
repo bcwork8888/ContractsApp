@@ -95,15 +95,25 @@ function ensureCompanyIds(data) {
     return modified;
 }
 
-// API: Login
+// API: Login (supports username or email)
 app.post('/api/login', async (req, res) => {
-    const { username, password } = req.body;
+    const { username, email, identifier, password } = req.body;
+    const rawIdentifier = String(username || email || identifier || '').trim();
+    if (!rawIdentifier || !password) {
+        return res.status(401).json({ success: false, message: "Invalid credentials" });
+    }
+    const lowerIdentifier = rawIdentifier.toLowerCase();
     const data = await getData();
     const modified = ensureCompanyIds(data);
     if (modified) {
         await saveData(data);
     }
-    const user = data.users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+    const user = data.users.find(u =>
+        u.password === password && (
+            (u.username && u.username.toLowerCase() === lowerIdentifier) ||
+            (u.email && u.email.trim().toLowerCase() === lowerIdentifier)
+        )
+    );
     
     if (user) {
         if (user.denied === true) {
@@ -246,14 +256,8 @@ app.post('/api/signup', async (req, res) => {
     const trimmedEmail = (email || '').trim();
     const trimmedCellphone = (cellphone || '').trim();
 
-    if (role === 'admin') {
-        if (!trimmedEmail) {
-            return res.status(400).json({ success: false, message: "Email is mandatory for Admin role" });
-        }
-    } else if (role === 'manager' || role === 'crew') {
-        if (!trimmedEmail && !trimmedCellphone) {
-            return res.status(400).json({ success: false, message: "Either email or cell phone is mandatory for Manager and Crew roles" });
-        }
+    if (!trimmedEmail) {
+        return res.status(400).json({ success: false, message: "Email is mandatory for registration" });
     }
 
     const data = await getData();
@@ -367,106 +371,105 @@ app.post('/api/signup', async (req, res) => {
     });
 });
 
-// API: Request Password Reset
-app.post('/api/request-password-reset', async (req, res) => {
-    const { username } = req.body;
-    if (!username) {
-        return res.status(400).json({ success: false, message: "Username is required" });
+// Shared helper: generate reset token & dispatch password reset email for any user
+async function dispatchPasswordResetEmail(req, data, user, { initiatedByAdmin = false } = {}) {
+    const userEmail = (user.email || '').trim();
+    if (!userEmail) {
+        return {
+            status: 400,
+            body: {
+                success: false,
+                message: "No email address is associated with this account. Please contact your company administrator."
+            }
+        };
     }
 
+    const token = 'rst_' + Date.now() + '_' + Math.random().toString(36).substring(2, 12);
+    user.resetPasswordToken = token;
+    user.resetPasswordExpires = Date.now() + (60 * 60 * 1000); // 1 hour
+    await saveData(data);
+
+    const host = req.headers['x-forwarded-host'] || req.get('host');
+    const forwardedProto = req.headers['x-forwarded-proto'];
+    const protocol = forwardedProto ? forwardedProto.split(',')[0].trim() : req.protocol;
+    const resetLink = `${protocol}://${host}/?token=${token}&username=${encodeURIComponent(user.username)}#reset-password`;
+
+    const emailDelivery = await mailer.sendPasswordResetEmail({
+        to: userEmail,
+        username: user.username,
+        fullname: user.fullname,
+        resetLink,
+        initiatedByAdmin
+    });
+
+    if (emailDelivery && !emailDelivery.success) {
+        return {
+            status: 502,
+            body: {
+                success: false,
+                username: user.username,
+                role: user.role,
+                email: userEmail,
+                error: emailDelivery.error,
+                message: `Resend email delivery failed: ${emailDelivery.error || 'Unknown error'}.`
+            }
+        };
+    }
+
+    if (emailDelivery && emailDelivery.simulated) {
+        return {
+            status: 200,
+            body: {
+                success: true,
+                simulated: true,
+                username: user.username,
+                role: user.role,
+                email: userEmail,
+                channel: 'email',
+                destination: userEmail,
+                resetLink,
+                emailDelivery,
+                message: `[Simulated] RESEND_API_KEY is not configured in environment variables. Reset link: ${resetLink}`
+            }
+        };
+    }
+
+    return {
+        status: 200,
+        body: {
+            success: true,
+            username: user.username,
+            role: user.role,
+            email: userEmail,
+            channel: 'email',
+            destination: userEmail,
+            resetLink,
+            emailDelivery,
+            message: `Password reset link sent to ${userEmail}`
+        }
+    };
+}
+
+// API: Request Password Reset (always sends password reset email for any role; accepts username or email)
+app.post('/api/request-password-reset', async (req, res) => {
+    const { username, email } = req.body;
+    const rawIdentifier = String(username || email || '').trim();
+    if (!rawIdentifier) {
+        return res.status(400).json({ success: false, message: "Username or email is required" });
+    }
+
+    const lowerIdentifier = rawIdentifier.toLowerCase();
     const data = await getData();
-    const user = data.users.find(u => u.username.toLowerCase() === username.trim().toLowerCase());
+    const user = data.users.find(u =>
+        (u.username && u.username.toLowerCase() === lowerIdentifier) ||
+        (u.email && u.email.trim().toLowerCase() === lowerIdentifier)
+    );
     if (!user) {
         return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    if (user.role === 'admin' || user.role === 'super admin') {
-        const adminEmail = (user.email || '').trim();
-        if (!adminEmail) {
-            return res.status(400).json({
-                success: false,
-                message: "No email address is associated with this Admin account. Please contact system support."
-            });
-        }
-
-        const token = 'rst_' + Date.now() + '_' + Math.random().toString(36).substring(2, 12);
-        user.resetPasswordToken = token;
-        user.resetPasswordExpires = Date.now() + (60 * 60 * 1000); // 1 hour
-        await saveData(data);
-
-        const host = req.headers['x-forwarded-host'] || req.get('host');
-        const forwardedProto = req.headers['x-forwarded-proto'];
-        const protocol = forwardedProto ? forwardedProto.split(',')[0].trim() : req.protocol;
-        const resetLink = `${protocol}://${host}/?token=${token}&username=${encodeURIComponent(user.username)}#reset-password`;
-
-        // Dispatch via Resend email service
-        const emailDelivery = await mailer.sendPasswordResetEmail({
-            to: adminEmail,
-            username: user.username,
-            fullname: user.fullname,
-            resetLink
-        });
-
-        if (emailDelivery && !emailDelivery.success) {
-            return res.status(502).json({
-                success: false,
-                role: user.role,
-                email: adminEmail,
-                error: emailDelivery.error,
-                message: `Resend email delivery failed: ${emailDelivery.error || 'Unknown error'}. Note: In Resend sandbox mode, emails can only be sent to the verified account owner (bc.work.8888@gmail.com).`
-            });
-        }
-
-        if (emailDelivery && emailDelivery.simulated) {
-            return res.json({
-                success: true,
-                simulated: true,
-                role: user.role,
-                email: adminEmail,
-                resetLink,
-                emailDelivery,
-                message: `[Simulated] RESEND_API_KEY is not configured in Vercel environment variables. Reset link: ${resetLink}`
-            });
-        }
-
-        return res.json({
-            success: true,
-            role: user.role,
-            email: adminEmail,
-            resetLink,
-            emailDelivery,
-            message: `Password reset link sent to ${adminEmail}`
-        });
-    } else {
-        // Crew or Manager
-        const companyKey = (user.company || '').trim().toLowerCase();
-        const companyAdmins = data.users.filter(u =>
-            (u.company || '').trim().toLowerCase() === companyKey &&
-            (u.role === 'admin' || u.role === 'super admin')
-        );
-
-        const adminDetails = companyAdmins.map(a => ({
-            username: a.username,
-            fullname: a.fullname || a.username,
-            email: (a.email || '').trim()
-        }));
-
-        const adminEmails = adminDetails.map(a => a.email).filter(Boolean);
-
-        let message = "Please contact your company administrator to reset your password.";
-        if (adminEmails.length > 0) {
-            message = `Please contact your company administrator (${adminEmails.join(', ')}) to reset your password.`;
-        }
-
-        return res.json({
-            success: true,
-            role: user.role,
-            company: user.company,
-            adminDetails,
-            adminEmails,
-            message
-        });
-    }
+    const result = await dispatchPasswordResetEmail(req, data, user, { initiatedByAdmin: false });
+    return res.status(result.status).json(result.body);
 });
 
 // API: Reset Password with Token
@@ -515,14 +518,38 @@ function findFolderById(data, folderId) {
     return null;
 }
 
+function isRestrictedCrewForFolder(user, folder) {
+    return Boolean(user && user.role === 'crew' && folder && !folder.crewsViewContractPayment);
+}
+
+function sanitizeFolderForUser(folder, user) {
+    if (!folder || !isRestrictedCrewForFolder(user, folder)) {
+        return folder;
+    }
+    return {
+        ...folder,
+        contracts: [],
+        payments: [],
+        paymentStatus: 'N/A',
+        terminationDoc: null,
+        notes: Array.isArray(folder.notes)
+            ? folder.notes.map(n => ({ ...n, price: null }))
+            : []
+    };
+}
+
 // API: Get single folder by ID
 app.get('/api/folder', async (req, res) => {
     const folderId = req.query.id || req.query.folderId;
+    const username = req.query.username;
     if (!folderId) return res.status(400).json({ success: false, message: "Folder ID required" });
     const data = await getData();
     const result = findFolderById(data, folderId);
     if (!result) return res.status(404).json({ success: false, message: "Folder not found" });
-    res.json({ success: true, folder: result.folder, owner: result.owner.username });
+    const requestingUser = username
+        ? data.users.find(u => u.username.toLowerCase() === String(username).toLowerCase())
+        : null;
+    res.json({ success: true, folder: sanitizeFolderForUser(result.folder, requestingUser), owner: result.owner.username });
 });
 
 // API: Get user folders with proper role/company scoping
@@ -572,7 +599,7 @@ app.get('/api/folders', async (req, res) => {
                     const isAssigned = (f.crew && f.crew.toLowerCase() === username.toLowerCase()) || 
                                        (f.crews && f.crews.some(c => c.toLowerCase() === username.toLowerCase()));
                     if (isAssigned && !assignedFolders.some(existing => String(existing.id) === String(f.id))) {
-                        assignedFolders.push(f);
+                        assignedFolders.push(sanitizeFolderForUser(f, user));
                     }
                 });
             }
@@ -593,6 +620,22 @@ app.post('/api/add-note', async (req, res) => {
 
     if (!folder) {
         return res.status(404).json({ success: false, message: "Folder not found" });
+    }
+
+    const actingUser = username
+        ? data.users.find(u => u.username.toLowerCase() === String(username).toLowerCase())
+        : null;
+    const isRestrictedCrew = isRestrictedCrewForFolder(actingUser, folder);
+
+    if (isRestrictedCrew) {
+        const hasPrice = price !== null && price !== undefined && String(price).trim() !== '';
+        if (hasPrice) {
+            return res.status(403).json({ success: false, message: "Crew members do not have permission to add prices to notes for this project." });
+        }
+        const explicitlyContracted = uncontract === false || uncontract === 'false' || uncontract === 0 || uncontract === '0';
+        if (explicitlyContracted) {
+            return res.status(403).json({ success: false, message: "Crew members do not have permission to add contracted notes for this project." });
+        }
     }
 
     // Enforce attachment upload validations
@@ -631,11 +674,14 @@ app.post('/api/add-note', async (req, res) => {
     }
 
     if (!folder.notes) folder.notes = []; // Ensure array exists
-    const isUncontract = Boolean(uncontract === true || uncontract === 'true' || uncontract === 1 || uncontract === '1');
+    const isUncontract = isRestrictedCrew
+        ? true
+        : Boolean(uncontract === true || uncontract === 'true' || uncontract === 1 || uncontract === '1');
+    const resolvedPrice = isRestrictedCrew ? null : (price || null);
     folder.notes.push({
         id: Date.now(),
         content: noteContent,
-        price: price || null,
+        price: resolvedPrice,
         uncontract: isUncontract,
         date: new Date().toLocaleString(),
         photos: photos || []
@@ -646,7 +692,7 @@ app.post('/api/add-note', async (req, res) => {
 
 // API: Toggle or set uncontracted flag on a single note
 app.post('/api/note/toggle-uncontract', async (req, res) => {
-    const { folderId, noteId, uncontract } = req.body;
+    const { folderId, noteId, uncontract, username } = req.body;
     if (!folderId || !noteId) {
         return res.status(400).json({ success: false, message: "Missing required parameters" });
     }
@@ -657,6 +703,13 @@ app.post('/api/note/toggle-uncontract', async (req, res) => {
 
     if (!folder) {
         return res.status(404).json({ success: false, message: "Project not found" });
+    }
+
+    const actingUser = username
+        ? data.users.find(u => u.username.toLowerCase() === String(username).toLowerCase())
+        : null;
+    if (isRestrictedCrewForFolder(actingUser, folder)) {
+        return res.status(403).json({ success: false, message: "Crew members do not have permission to change note contract status for this project." });
     }
 
     const note = (folder.notes || []).find(n => String(n.id) === String(noteId));
@@ -679,7 +732,7 @@ app.post('/api/note/toggle-uncontract', async (req, res) => {
 
 // API: Update multiple notes in a project folder
 app.post('/api/project/update-notes', async (req, res) => {
-    const { folderId, notes } = req.body;
+    const { folderId, notes, username } = req.body;
     if (!folderId || !notes || !Array.isArray(notes)) {
         return res.status(400).json({ success: false, message: "Missing required parameters" });
     }
@@ -690,6 +743,13 @@ app.post('/api/project/update-notes', async (req, res) => {
 
     if (!folder) {
         return res.status(404).json({ success: false, message: "Project not found" });
+    }
+
+    const actingUser = username
+        ? data.users.find(u => u.username.toLowerCase() === String(username).toLowerCase())
+        : null;
+    if (isRestrictedCrewForFolder(actingUser, folder)) {
+        return res.status(403).json({ success: false, message: "Crew members do not have permission to edit note prices or contract status for this project." });
     }
 
     if (folder.notes) {
@@ -719,6 +779,13 @@ app.post('/api/add-contract', async (req, res) => {
     const folder = folderResult ? folderResult.folder : null;
 
     if (folder) {
+        const actingUser = username
+            ? data.users.find(u => u.username.toLowerCase() === String(username).toLowerCase())
+            : null;
+        if (isRestrictedCrewForFolder(actingUser, folder)) {
+            return res.status(403).json({ success: false, message: "Crew members do not have permission to view or add contracts for this project." });
+        }
+
         if (!folder.contracts) folder.contracts = [];
 
         if (cData.voidExisting) {
@@ -800,6 +867,13 @@ app.post('/api/add-payment', async (req, res) => {
 
     if (!folder) {
         return res.status(404).json({ success: false, message: "Project not found" });
+    }
+
+    const actingUser = username
+        ? data.users.find(u => u.username.toLowerCase() === String(username).toLowerCase())
+        : null;
+    if (isRestrictedCrewForFolder(actingUser, folder)) {
+        return res.status(403).json({ success: false, message: "Crew members do not have permission to view or add payments for this project." });
     }
 
     if (!folder.payments || !Array.isArray(folder.payments)) {
@@ -1001,6 +1075,13 @@ app.get('/api/view-pdf', async (req, res) => {
     if (!folderResult) return res.status(404).send("Folder not found");
     const folder = folderResult.folder;
     const managerUser = folderResult.owner;
+
+    const actingUser = username
+        ? data.users.find(u => u.username.toLowerCase() === String(username).toLowerCase())
+        : null;
+    if (isRestrictedCrewForFolder(actingUser, folder)) {
+        return res.status(403).send("Crew members do not have permission to view contracts for this project.");
+    }
 
     if (termination === 'true') {
         const termDoc = folder.terminationDoc;
@@ -1487,7 +1568,7 @@ app.post('/api/admin/toggle-user-status', async (req, res) => {
     });
 });
 
-// API: Admin resets employee password and assigns temporary password
+// API: Admin triggers password reset email for an employee (no temporary password)
 app.post('/api/admin/reset-user-password', async (req, res) => {
     const { username } = req.body;
     if (!username) {
@@ -1500,50 +1581,8 @@ app.post('/api/admin/reset-user-password', async (req, res) => {
         return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-    let rand = '';
-    for (let i = 0; i < 6; i++) {
-        rand += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    const tempPassword = `Temp-${rand}`;
-    user.password = tempPassword;
-
-    let destination = '';
-    let channel = 'none';
-
-    if (user.email && user.email.trim()) {
-        destination = user.email.trim();
-        channel = 'email';
-        await mailer.sendTemporaryPasswordEmail({
-            to: destination,
-            username: user.username,
-            fullname: user.fullname,
-            tempPassword,
-            companyName: user.company || 'FieldSync'
-        });
-    } else if (user.cellphone && user.cellphone.trim()) {
-        destination = user.cellphone.trim();
-        channel = 'cellphone';
-        console.log(`
-======================================================================
-[MOCK SMS SENT - TEMPORARY PASSWORD ASSIGNED]
-To: ${destination}
-Body: FieldSync: Your administrator has reset your password. Your temporary password is: ${tempPassword}
-======================================================================
-        `);
-    }
-
-    await saveData(data);
-    res.json({
-        success: true,
-        username: user.username,
-        tempPassword,
-        channel,
-        destination,
-        message: destination
-            ? `Temporary password assigned and sent to ${channel === 'email' ? 'email' : 'cell phone'} (${destination}).`
-            : `Temporary password assigned: ${tempPassword} (No contact email or cell phone listed for user).`
-    });
+    const result = await dispatchPasswordResetEmail(req, data, user, { initiatedByAdmin: true });
+    return res.status(result.status).json(result.body);
 });
 
 // API: Reassign project (manager or crew)

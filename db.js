@@ -131,8 +131,8 @@ function parseNoteContent(rawContent) {
     return { content: rawContent, uncontract: false };
 }
 
-// Metadata serialization for project payments & paymentStatus when Supabase projects table lacks dedicated columns
-function formatProjectBillingAddress(billingAddress, payments, paymentStatus) {
+// Metadata serialization for project payments, paymentStatus & crewsViewContractPayment when Supabase projects table lacks dedicated columns
+function formatProjectBillingAddress(billingAddress, payments, paymentStatus, crewsViewContractPayment) {
     const raw = (billingAddress || '').trim();
     const cleanAddress = raw.split(' ::: fs_meta=')[0].trim();
     const metaObj = {};
@@ -149,6 +149,9 @@ function formatProjectBillingAddress(billingAddress, payments, paymentStatus) {
     if (paymentStatus && paymentStatus !== 'N/A') {
         metaObj.paymentStatus = paymentStatus;
     }
+    if (crewsViewContractPayment !== undefined && crewsViewContractPayment !== null) {
+        metaObj.crewsViewContractPayment = Boolean(crewsViewContractPayment);
+    }
 
     if (Object.keys(metaObj).length > 0) {
         return `${cleanAddress} ::: fs_meta=${encodeURIComponent(JSON.stringify(metaObj))}`;
@@ -158,12 +161,13 @@ function formatProjectBillingAddress(billingAddress, payments, paymentStatus) {
 
 function parseProjectBillingAddress(rawBillingAddress) {
     if (!rawBillingAddress || typeof rawBillingAddress !== 'string') {
-        return { billingAddress: '', payments: [], paymentStatus: 'N/A' };
+        return { billingAddress: '', payments: [], paymentStatus: 'N/A', crewsViewContractPayment: undefined };
     }
     const parts = rawBillingAddress.split(' ::: fs_meta=');
     const cleanAddress = parts[0].trim();
     let payments = [];
     let paymentStatus = 'N/A';
+    let crewsViewContractPayment = undefined;
     if (parts.length > 1) {
         try {
             const metaObj = JSON.parse(decodeURIComponent(parts[1]));
@@ -173,11 +177,14 @@ function parseProjectBillingAddress(rawBillingAddress) {
             if (metaObj.paymentStatus) {
                 paymentStatus = metaObj.paymentStatus;
             }
+            if (metaObj.crewsViewContractPayment !== undefined) {
+                crewsViewContractPayment = Boolean(metaObj.crewsViewContractPayment);
+            }
         } catch (e) {
             // ignore malformed metadata
         }
     }
-    return { billingAddress: cleanAddress, payments, paymentStatus };
+    return { billingAddress: cleanAddress, payments, paymentStatus, crewsViewContractPayment };
 }
 
 // Stable & Deterministic Company ID Generator
@@ -431,14 +438,16 @@ async function getData() {
                     workingAddress: p.working_address,
                     customerName: p.customer_name,
                     customerPhone: p.customer_phone,
-                    customerBillingAddress: parsedBilling.billingAddress || p.customer_billing_address || '',
+                    customerBillingAddress: parsedBilling.billingAddress,
                     customerEmail: p.customer_email,
                     status: p.status,
                     crew: p.crew,
                     crews: p.crews || [],
                     payments: resolvedPayments,
                     paymentStatus: resolvedPaymentStatus,
-                    crewsViewContractPayment: p.crews_view_contract_payment !== undefined ? Boolean(p.crews_view_contract_payment) : Boolean(localFolder && localFolder.crewsViewContractPayment),
+                    crewsViewContractPayment: parsedBilling.crewsViewContractPayment !== undefined
+                        ? parsedBilling.crewsViewContractPayment
+                        : (p.crews_view_contract_payment !== undefined ? Boolean(p.crews_view_contract_payment) : Boolean(localFolder && localFolder.crewsViewContractPayment)),
                     terminationDoc: p.termination_doc || (localFolder && localFolder.terminationDoc) || null,
                     contracts: projContracts,
                     notes: projNotes
@@ -538,7 +547,7 @@ async function saveData(data) {
                             working_address: folder.workingAddress || '',
                             customer_name: folder.customerName || '',
                             customer_phone: folder.customerPhone || '',
-                            customer_billing_address: formatProjectBillingAddress(folder.customerBillingAddress, folder.payments, folder.paymentStatus),
+                            customer_billing_address: formatProjectBillingAddress(folder.customerBillingAddress, folder.payments, folder.paymentStatus, Boolean(folder.crewsViewContractPayment)),
                             customer_email: folder.customerEmail || '',
                             status: folder.status || 'Draft',
                             crew: folder.crew || null,
@@ -676,5 +685,7 @@ module.exports = {
     writeLocalData,
     generateCompanyId,
     formatUserFullname,
-    parseUserFullname
+    parseUserFullname,
+    formatProjectBillingAddress,
+    parseProjectBillingAddress
 };
