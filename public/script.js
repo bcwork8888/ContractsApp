@@ -1591,16 +1591,17 @@ function extractPasswordResetParams() {
     let token = '';
     let username = '';
 
-    // 1. Check window.location.search (?token=...&username=...)
+    // 1. Check window.location.search (?token=...&username=... or HTML-encoded ?token=...&amp;username=...)
     if (window.location.search) {
-        const sp = new URLSearchParams(window.location.search);
+        const normalizedSearch = window.location.search.replace(/&amp;/gi, '&');
+        const sp = new URLSearchParams(normalizedSearch);
         if (sp.get('token')) token = sp.get('token');
         if (sp.get('username')) username = sp.get('username');
     }
 
     // 2. Check window.location.hash (#reset-password?token=... or #reset-password&token=...)
     if ((!token || !username) && window.location.hash) {
-        const rawHash = window.location.hash.substring(1);
+        const rawHash = window.location.hash.substring(1).replace(/&amp;/gi, '&');
         if (rawHash.includes('?')) {
             const hp = new URLSearchParams(rawHash.split('?')[1]);
             if (!token && hp.get('token')) token = hp.get('token');
@@ -1616,8 +1617,9 @@ function extractPasswordResetParams() {
 
     // 3. Regex fallback across full URL
     if (!token || !username) {
-        const tokenMatch = window.location.href.match(/[?&#]token=([^&#]+)/);
-        const userMatch = window.location.href.match(/[?&#]username=([^&#]+)/);
+        const normalizedHref = window.location.href.replace(/&amp;/gi, '&');
+        const tokenMatch = normalizedHref.match(/[?&#]token=([^&#]+)/);
+        const userMatch = normalizedHref.match(/[?&#]username=([^&#]+)/);
         if (!token && tokenMatch) token = decodeURIComponent(tokenMatch[1]);
         if (!username && userMatch) username = decodeURIComponent(userMatch[1]);
     }
@@ -1644,8 +1646,8 @@ async function submitNewPassword(event) {
             if (params.username) currentResetUsername = params.username;
         }
 
-        if (!currentResetToken || !currentResetUsername) {
-            const missingMsg = "Password reset token or username is missing from URL. Please use the complete link sent to your email.";
+        if (!currentResetToken) {
+            const missingMsg = "Password reset token is missing from URL. Please use the complete link sent to your email.";
             if (msgEl) {
                 msgEl.style.display = 'block';
                 msgEl.style.backgroundColor = '#fef2f2';
@@ -4368,13 +4370,15 @@ window.addEventListener('DOMContentLoaded', () => {
     const lang = localStorage.getItem('lang') || 'en';
     applyTranslations(lang);
 
-    if (tokenParam && userParam) {
+    if (tokenParam) {
         currentResetToken = tokenParam;
-        currentResetUsername = userParam;
+        currentResetUsername = userParam || '';
         toggleView('reset-password-token-section');
         const welcomeEl = document.getElementById('reset-token-welcome');
         if (welcomeEl) {
-            welcomeEl.innerText = `${t('reset_password_for', 'Reset password for')}: ${userParam}`;
+            welcomeEl.innerText = userParam
+                ? `${t('reset_password_for', 'Reset password for')}: ${userParam}`
+                : t('set_new_password', 'Set New Password');
         }
         return;
     }

@@ -79,11 +79,20 @@ Tip: Add RESEND_API_KEY=re_... in your .env file to send real emails.
     }
 }
 
+function escapeHtmlAttr(val) {
+    return String(val || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
 /**
  * Send password reset link email to a user
  */
 async function sendPasswordResetEmail({ to, username, fullname, resetLink, initiatedByAdmin = false }) {
     const displayName = fullname || username || 'User';
+    const safeResetLink = escapeHtmlAttr(resetLink);
     const subject = 'FieldSync Password Reset Link';
     const introLine = initiatedByAdmin
         ? 'Your company administrator initiated a password reset for your FieldSync account.'
@@ -132,7 +141,7 @@ The FieldSync Team`;
         <table border="0" cellspacing="0" cellpadding="0" style="margin: 28px 0;">
           <tr>
             <td align="center" style="border-radius: 6px; background-color: #2563eb;">
-              <a href="${resetLink}" target="_blank" style="display: inline-block; padding: 13px 28px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 6px;">Reset Password</a>
+              <a href="${safeResetLink}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 13px 28px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 6px;">Reset Password</a>
             </td>
           </tr>
         </table>
@@ -145,7 +154,7 @@ The FieldSync Team`;
 
         <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #94a3b8; word-break: break-all;">
           If the button above does not work, copy and paste this URL into your browser:<br>
-          <a href="${resetLink}" style="color: #2563eb; text-decoration: underline;">${resetLink}</a>
+          <a href="${safeResetLink}" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline;">${safeResetLink}</a>
         </p>
       </td>
     </tr>
@@ -170,6 +179,7 @@ The FieldSync Team`;
 async function sendContractSignEmail({ to, customerName, projectName, signLink, companyName }) {
     const senderCompany = companyName || 'FieldSync';
     const clientName = customerName || 'Valued Customer';
+    const safeSignLink = escapeHtmlAttr(signLink);
     const subject = `Sign your contract for project: ${projectName || 'FieldSync Project'}`;
 
     const text = `Hello ${clientName},
@@ -223,7 +233,7 @@ ${senderCompany}`;
         <table border="0" cellspacing="0" cellpadding="0" style="margin: 28px 0;">
           <tr>
             <td align="center" style="border-radius: 6px; background-color: #10b981;">
-              <a href="${signLink}" target="_blank" style="display: inline-block; padding: 14px 30px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 6px;">Review & Sign Contract</a>
+              <a href="${safeSignLink}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 14px 30px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 6px;">Review &amp; Sign Contract</a>
             </td>
           </tr>
         </table>
@@ -232,7 +242,7 @@ ${senderCompany}`;
 
         <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #94a3b8; word-break: break-all;">
           If the button above does not work, copy and paste this URL into your browser:<br>
-          <a href="${signLink}" style="color: #059669; text-decoration: underline;">${signLink}</a>
+          <a href="${safeSignLink}" target="_blank" rel="noopener noreferrer" style="color: #059669; text-decoration: underline;">${safeSignLink}</a>
         </p>
       </td>
     </tr>

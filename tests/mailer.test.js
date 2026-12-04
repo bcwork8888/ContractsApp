@@ -54,4 +54,15 @@ describe('Resend Mailer Service Unit Tests', () => {
         expect(mailer.DEFAULT_FROM).toBeDefined();
         expect(mailer.DEFAULT_FROM).toContain('@');
     });
+
+    test('CTA buttons in mailer.js use properly escaped token links matching fallback URLs', () => {
+        const fs = require('fs');
+        const path = require('path');
+        const src = fs.readFileSync(path.join(__dirname, '../mailer.js'), 'utf8');
+        expect(src).toContain('href="${safeResetLink}" target="_blank" rel="noopener noreferrer"');
+        expect(src).toContain('href="${safeSignLink}" target="_blank" rel="noopener noreferrer"');
+        expect(src).toContain('Review &amp; Sign Contract');
+        expect(src).not.toContain('href="${resetLink}"');
+        expect(src).not.toContain('href="${signLink}"');
+    });
 });

@@ -392,7 +392,7 @@ async function dispatchPasswordResetEmail(req, data, user, { initiatedByAdmin = 
     const host = req.headers['x-forwarded-host'] || req.get('host');
     const forwardedProto = req.headers['x-forwarded-proto'];
     const protocol = forwardedProto ? forwardedProto.split(',')[0].trim() : req.protocol;
-    const resetLink = `${protocol}://${host}/?token=${token}&username=${encodeURIComponent(user.username)}#reset-password`;
+    const resetLink = `${protocol}://${host}/?token=${encodeURIComponent(token)}&username=${encodeURIComponent(user.username)}`;
 
     const emailDelivery = await mailer.sendPasswordResetEmail({
         to: userEmail,
@@ -475,15 +475,21 @@ app.post('/api/request-password-reset', async (req, res) => {
 // API: Reset Password with Token
 app.post('/api/reset-password', async (req, res) => {
     const { username, token, newPassword } = req.body;
-    if (!username || !token || !newPassword) {
-        return res.status(400).json({ success: false, message: "Username, token, and new password are required" });
+    if (!token || !newPassword) {
+        return res.status(400).json({ success: false, message: "Token and new password are required" });
     }
 
     const cleanUsername = String(username || '').trim().toLowerCase();
     const cleanToken = String(token || '').trim();
 
     const data = await getData();
-    const user = data.users.find(u => u.username.toLowerCase() === cleanUsername);
+    let user = null;
+    if (cleanUsername) {
+        user = data.users.find(u => u.username.toLowerCase() === cleanUsername);
+    }
+    if (!user && cleanToken) {
+        user = data.users.find(u => String(u.resetPasswordToken || '').trim() === cleanToken);
+    }
     if (!user) {
         return res.status(404).json({ success: false, message: "User not found" });
     }
