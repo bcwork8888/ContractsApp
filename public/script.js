@@ -110,6 +110,9 @@ async function withButtonLock(triggerEl, actionFn) {
 const TRANSLATIONS = {
   "zh": {
     "login": "登录",
+    "help": "? 帮助",
+    "status_flow_help_btn": "? 状态与付款流程",
+    "back": "← 返回",
     "username": "用户名",
     "username_or_email": "用户名或电子邮箱",
     "password": "密码",
@@ -320,6 +323,8 @@ const TRANSLATIONS = {
     "approve": "批准",
     "deny": "拒绝",
     "cannot_deactivate_self": "您不能禁用自己的管理员账户",
+    "cannot_change_own_role": "您不能修改自己的角色",
+    "confirm_change_role": "确定要更改该用户的角色吗？",
     "confirm_deactivate_user": "确定要禁用该员工账户吗？禁用后该员工将无法登录。",
     "confirm_activate_user": "确定要重新启用该员工账户吗？",
     "confirm_reset_user_password": "确定要向该用户发送密码重置邮件吗？",
@@ -345,6 +350,9 @@ const TRANSLATIONS = {
   },
   "en": {
     "login": "Login",
+    "help": "? Help",
+    "status_flow_help_btn": "? Status & Payment Flow",
+    "back": "← Back",
     "username": "Username",
     "username_or_email": "Username or Email",
     "password": "Password",
@@ -557,6 +565,8 @@ const TRANSLATIONS = {
     "approve": "Approve",
     "deny": "Deny",
     "cannot_deactivate_self": "You cannot deactivate your own admin account",
+    "cannot_change_own_role": "You cannot change your own role",
+    "confirm_change_role": "Are you sure you want to change this user's role?",
     "confirm_deactivate_user": "Are you sure you want to deactivate this user? They will not be able to log in.",
     "confirm_activate_user": "Are you sure you want to activate this user?",
     "confirm_reset_user_password": "Are you sure you want to send a password reset email to this user?",
@@ -580,6 +590,9 @@ const TRANSLATIONS = {
   },
   "es": {
     "login": "Iniciar Sesión",
+    "help": "? Ayuda",
+    "status_flow_help_btn": "? Flujo de Estado y Pago",
+    "back": "← Volver",
     "username": "Usuario",
     "username_or_email": "Usuario o Correo Electrónico",
     "password": "Contraseña",
@@ -792,6 +805,8 @@ const TRANSLATIONS = {
     "approve": "Aprobar",
     "deny": "Denegar",
     "cannot_deactivate_self": "No puede desactivar su propia cuenta de administrador",
+    "cannot_change_own_role": "No puede cambiar su propio rol",
+    "confirm_change_role": "¿Está seguro de que desea cambiar el rol de este usuario?",
     "confirm_deactivate_user": "¿Está seguro de que desea desactivar a este usuario? No podrá iniciar sesión.",
     "confirm_activate_user": "¿Está seguro de que desea reactivar a este usuario?",
     "confirm_reset_user_password": "¿Está seguro de que desea enviar un correo de restablecimiento de contraseña a este usuario?",
@@ -1933,7 +1948,371 @@ function navigate(view, pushState = true) {
         }
         document.getElementById('super-admin-view').classList.remove('hidden');
         switchSuperTab('console');
+    } else if (view === 'help') {
+        const helpEl = document.getElementById('help-view');
+        if (helpEl) helpEl.classList.remove('hidden');
+        renderHelpPage();
     }
+}
+
+let previousViewBeforeHelp = null;
+
+function openHelpPage() {
+    if (currentActiveView && currentActiveView !== 'help') {
+        previousViewBeforeHelp = currentActiveView;
+    }
+    navigate('help');
+}
+
+function goBackFromHelp() {
+    const username = sessionStorage.getItem('username');
+    if (previousViewBeforeHelp && previousViewBeforeHelp !== 'help') {
+        const target = previousViewBeforeHelp;
+        previousViewBeforeHelp = null;
+        if (target === 'work' && currentFolderId) {
+            navigate('work');
+            loadWorkData();
+            return;
+        }
+        if (username || target === 'login') {
+            navigate(target);
+            return;
+        }
+    }
+    navigate(username ? 'dashboard' : 'login');
+}
+
+function renderHelpPage() {
+    const container = document.getElementById('help-page-content');
+    if (!container) return;
+
+    const lang = localStorage.getItem('lang') || 'en';
+
+    const copy = {
+        en: {
+            heroTitle: 'Contract Status & Payment Status Flow Guide',
+            heroSubtitle: 'Understand how project contract statuses, signatures, change orders, payment statuses, and remaining balance work together in FieldSync.',
+            contractTitle: '1. Contract & Project Status Flow',
+            contractSub: 'Every project starts in Draft and moves through contract creation, client signature, active work, and completion.',
+            nodes: [
+                { title: 'Draft', sub: 'Initial project', cls: 'node-slate' },
+                { title: 'Sent to Client', sub: 'Auto (Sign Later)', cls: 'node-blue' },
+                { title: 'Signed', sub: 'Auto on signature', cls: 'node-emerald' },
+                { title: 'Signed_Unpaid', sub: 'Awaiting payment', cls: 'node-amber' },
+                { title: 'In-Progress', sub: 'Work underway', cls: 'node-indigo' },
+                { title: 'Remaining Balance', sub: 'Balance due', cls: 'node-amber' },
+                { title: 'Done', sub: 'Completed', cls: 'node-green' }
+            ],
+            branchChangeOrder: '<strong>Change Orders &amp; Revisions:</strong> While status is <b>Sent to Client</b> or <b>Signed_Unpaid</b>, you can click <b>Add Change Order</b> to bundle newly added/updated contracted notes into an addendum. In <b>Signed_Unpaid</b>, clicking <b>Add Contract</b> also lets you mark the prior contract <b>VOID</b> and issue a replacement.',
+            branchTerminated: '<strong>Termination Branch (Terminated):</strong> At any stage, selecting <b>Terminated</b> opens the Termination Document modal (reason, date/time, and signature), generates a <b>Termination Doc</b> PDF under Contracts, and displays a red termination banner on the project page.',
+            colStatus: 'Status',
+            colTrigger: 'How It Changes',
+            colDesc: 'Meaning & Available Actions',
+            autoTag: 'Automatic',
+            manualTag: 'Manual',
+            bothTag: 'Auto / Manual',
+            contractRows: [
+                { badge: 'Draft', pill: 'pill-slate', trigger: 'auto', desc: 'Assigned automatically when a new project is created. Add project notes (mark non-contract items as Uncontracted) and click <b>Add Contract</b>.' },
+                { badge: 'Sent to Client', pill: 'pill-blue', trigger: 'auto', desc: 'Set automatically when creating a contract with <b>Sign Later with Link</b>. Sends a signing email to the client and lists the contract as <b>Draft Contract</b>. <b>Add Change Order</b> is available.' },
+                { badge: 'Signed', pill: 'pill-emerald', trigger: 'both', desc: 'Set automatically when signed in person (<b>Sign Here</b>) or remotely via the email link. Selecting <b>Signed</b> manually opens a signature pad modal to attach a signature to the latest contract.' },
+                { badge: 'Signed_Unpaid', pill: 'pill-amber', trigger: 'manual', desc: 'Tracks a signed contract before payment is received. Both <b>Add Contract</b> (with option to VOID the prior contract) and <b>Add Change Order</b> are available.' },
+                { badge: 'In-Porgress', pill: 'pill-indigo', trigger: 'manual', desc: 'Indicates on-site work is actively underway with assigned crews.' },
+                { badge: 'Remaining Balance', pill: 'pill-amber', trigger: 'manual', desc: 'Indicates work is wrapping up or finished while part of the contract total is still unpaid.' },
+                { badge: 'Done', pill: 'pill-green', trigger: 'manual', desc: 'Marks the project fully completed and closed.' },
+                { badge: 'Terminated', pill: 'pill-red', trigger: 'manual', desc: 'Requires completing the Termination Document modal (reason + signature). Saves a downloadable Termination Doc PDF.' }
+            ],
+            docTitle: 'Contract Document Labels',
+            docItems: [
+                '<b>Draft Contract:</b> Sent to client for remote signing; not yet signed.',
+                '<b>Signed Contract:</b> Customer signature has been captured and embedded in the PDF.',
+                '<b>Change Order:</b> Additional scope/price addendum linked to new contracted notes.',
+                '<b>Void Contract:</b> Superseded contract struck through when replaced.',
+                '<b>Termination Doc:</b> Signed termination record attached when a project is terminated.'
+            ],
+            paymentTitle: '2. Payment Status & Remaining Balance Flow',
+            paymentSub: 'Track deposits, partial payments, receipts, and real-time remaining balance independently from work progress.',
+            paymentNodes: [
+                { title: 'N/A', sub: 'Default initial', cls: 'node-slate' },
+                { title: 'Unpaid', sub: 'Awaiting payment', cls: 'node-amber' },
+                { title: 'Deposit Paid', sub: 'Auto on Deposit Paid Full', cls: 'node-blue' },
+                { title: 'Paid in Full', sub: 'Balance = $0.00', cls: 'node-green' }
+            ],
+            paymentRows: [
+                { badge: 'N/A', pill: 'pill-slate', trigger: 'auto', desc: 'Default payment status when a new project is created.' },
+                { badge: 'Unpaid', pill: 'pill-amber', trigger: 'manual', desc: 'Indicates billing has begun and no payments have been received yet.' },
+                { badge: 'Deposit Paid', pill: 'pill-blue', trigger: 'both', desc: '<b>Automatically set</b> when you record a payment via <b>+ Add Payment</b> with <b>Deposit Paid Full</b> checked. Can also be set manually by Manager/Admin.' },
+                { badge: 'Paid in Full', pill: 'pill-green', trigger: 'manual', desc: 'Set once all payments are collected and <b>Remaining Balance</b> reaches <b>$0.00</b>.' }
+            ],
+            formulaTitle: 'How Remaining Balance Is Calculated',
+            formulaText: 'Remaining Balance = max(0, Total Active Contracts - Sum of All Recorded Payments)',
+            formulaNotes: [
+                '<b>Multiple Payments Supported:</b> Record as many payments as needed (Cash, Credit Card, Check, Zelle, Bank Transfer) with optional receipt photos or PDFs. Every payment is summed and deducted.',
+                '<b>Change Orders Included:</b> Non-void base contracts and change orders are added together. Void contracts are excluded.',
+                '<b>Before a Contract Exists:</b> If no active contract exists yet, Remaining Balance estimates from contracted notes only — <b>Uncontracted</b> notes are always excluded.'
+            ],
+            roleTitle: '3. Role Access Quick Reference',
+            roleRows: [
+                { role: 'Admin & Manager', desc: 'Can update Project Status and Payment Status, create contracts/change orders, record payments, view all note prices, and include/exclude notes from contracts.' },
+                { role: 'Crew (with "Crews can view contract and payment" ON)', desc: 'Can view assigned projects, contracts, payments, remaining balance, and note prices, and add notes normally.' },
+                { role: 'Crew (with "Crews can view contract and payment" OFF)', desc: 'Can view assigned projects and notes (without prices), reply to notes, and add <b>Uncontracted</b> field notes without prices. Contracts, payments, and remaining balance are hidden.' }
+            ]
+        },
+        zh: {
+            heroTitle: '合同状态与付款状态流程指南',
+            heroSubtitle: '了解 FieldSync 中项目合同状态、客户签名、变更单、付款状态及剩余尾款（Remaining Balance）的完整流转方式。',
+            contractTitle: '1. 合同与项目状态流程',
+            contractSub: '每个项目从草稿（Draft）开始，依次流转至发送客户、签名、施工与完工。',
+            nodes: [
+                { title: 'Draft (草稿)', sub: '新建项目默认', cls: 'node-slate' },
+                { title: 'Sent to Client', sub: '远程签名自动触发', cls: 'node-blue' },
+                { title: 'Signed (已签约)', sub: '签字后自动触发', cls: 'node-emerald' },
+                { title: 'Signed_Unpaid', sub: '已签约待付款', cls: 'node-amber' },
+                { title: 'In-Progress', sub: '施工进行中', cls: 'node-indigo' },
+                { title: 'Remaining Balance', sub: '待结尾款', cls: 'node-amber' },
+                { title: 'Done (已完成)', sub: '项目结案', cls: 'node-green' }
+            ],
+            branchChangeOrder: '<strong>变更单与合同重签：</strong>当状态为 <b>Sent to Client</b> 或 <b>Signed_Unpaid</b> 时，可点击 <b>Add Change Order</b> 将新增或修改的合同备注生成变更单。在 <b>Signed_Unpaid</b> 状态下，点击 <b>Add Contract</b> 还可将旧合同标记为 <b>VOID（作废）</b> 并创建新合同。',
+            branchTerminated: '<strong>终止分支（Terminated）：</strong>任何阶段手动切换为 <b>Terminated</b> 都会弹出终止协议窗口（填写原因、日期时间与签名），在合同列表生成可下载的 <b>Termination Doc</b> PDF 并在页面顶部显示红色终止提示。',
+            colStatus: '状态',
+            colTrigger: '变更方式',
+            colDesc: '说明与可执行操作',
+            autoTag: '自动',
+            manualTag: '手动',
+            bothTag: '自动 / 手动',
+            contractRows: [
+                { badge: 'Draft', pill: 'pill-slate', trigger: 'auto', desc: '创建新项目时的默认状态。可添加项目备注（非合同项请勾选 Uncontract Notes），并点击 <b>Add Contract</b> 生成合同。' },
+                { badge: 'Sent to Client', pill: 'pill-blue', trigger: 'auto', desc: '创建合同时选择 <b>Sign Later with Link</b> 后自动进入此状态。系统向客户发送签名邮件，合同显示为 <b>Draft Contract</b>，此时可添加变更单。' },
+                { badge: 'Signed', pill: 'pill-emerald', trigger: 'both', desc: '当面签字（<b>Sign Here</b>）或客户通过邮件链接完成远程签字后自动更新为 Signed；手动切换为 Signed 会弹出签字窗口绑定最新合同。' },
+                { badge: 'Signed_Unpaid', pill: 'pill-amber', trigger: 'manual', desc: '用于标记已签约但尚未付款的项目。支持 <b>Add Contract</b>（可作废旧合同）与 <b>Add Change Order</b>。' },
+                { badge: 'In-Porgress', pill: 'pill-indigo', trigger: 'manual', desc: '表示施工队正在现场进行施工。' },
+                { badge: 'Remaining Balance', pill: 'pill-amber', trigger: 'manual', desc: '表示工程接近或已经完成，但仍有尾款尚未结清。' },
+                { badge: 'Done', pill: 'pill-green', trigger: 'manual', desc: '项目与所有合同、付款全部完成。' },
+                { badge: 'Terminated', pill: 'pill-red', trigger: 'manual', desc: '需填写终止原因并签字确认，系统自动保存可下载的终止协议 PDF。' }
+            ],
+            docTitle: '合同文档类型说明',
+            docItems: [
+                '<b>Draft Contract（草稿合同）：</b>已发送远程签名链接，客户尚未签署。',
+                '<b>Signed Contract（已签署合同）：</b>客户已完成签名并嵌入 PDF。',
+                '<b>Change Order（变更单）：</b>基于最新合同之后新增/修改的合同备注生成的补充协议。',
+                '<b>Void Contract（作废合同）：</b>被新合同替换后标记为作废的旧合同。',
+                '<b>Termination Doc（终止协议）：</b>项目终止时生成的带签名 PDF 文件。'
+            ],
+            paymentTitle: '2. 付款状态与剩余尾款流程',
+            paymentSub: '独立跟踪定金、多笔收款、收据凭证以及实时剩余尾款。',
+            paymentNodes: [
+                { title: 'N/A', sub: '初始默认', cls: 'node-slate' },
+                { title: 'Unpaid (未付款)', sub: '等待收款', cls: 'node-amber' },
+                { title: 'Deposit Paid', sub: '勾选定金付清自动切换', cls: 'node-blue' },
+                { title: 'Paid in Full', sub: '尾款 = $0.00', cls: 'node-green' }
+            ],
+            paymentRows: [
+                { badge: 'N/A', pill: 'pill-slate', trigger: 'auto', desc: '新项目创建时的默认付款状态。' },
+                { badge: 'Unpaid', pill: 'pill-amber', trigger: 'manual', desc: '合同已就绪但尚未收到任何款项。' },
+                { badge: 'Deposit Paid', pill: 'pill-blue', trigger: 'both', desc: '通过 <b>+ Add Payment</b> 记录付款并勾选 <b>Deposit Paid Full</b> 时<b>自动切换</b>为 Deposit Paid；经理或管理员也可手动设置。' },
+                { badge: 'Paid in Full', pill: 'pill-green', trigger: 'manual', desc: '所有款项收齐且 <b>Remaining Balance</b> 归零后手动标记为已全额付款。' }
+            ],
+            formulaTitle: '剩余尾款（Remaining Balance）计算规则',
+            formulaText: 'Remaining Balance = max(0, 所有有效合同总额 - 所有已记录付款总额)',
+            formulaNotes: [
+                '<b>支持多笔付款：</b>可添加任意笔数的收款（现金、信用卡、支票、Zelle、银行转账）并上传收据图片/PDF，所有付款会自动累计扣除。',
+                '<b>包含变更单：</b>所有未作废（non-void）的主合同与变更单金额会自动相加；作废合同不计入。',
+                '<b>尚无合同时：</b>若项目尚未生成有效合同，则按合同备注金额估算，标记为 <b>Uncontracted</b> 的备注始终不计入。'
+            ],
+            roleTitle: '3. 角色权限速览',
+            roleRows: [
+                { role: '管理员 (Admin) 与 经理 (Manager)', desc: '可修改项目状态和付款状态、创建合同/变更单、记录收款、查看所有备注价格以及设置备注是否计入合同。' },
+                { role: '员工 (Crew) — 开启“可查看合同和付款”', desc: '可查看被分配项目的合同、付款、剩余尾款和备注价格，并正常添加备注。' },
+                { role: '员工 (Crew) — 关闭“可查看合同和付款”', desc: '仅可查看项目备注（不显示价格）、回复备注并添加不含价格的<b>非合同备注（Uncontracted）</b>；合同、付款与剩余尾款均隐藏。' }
+            ]
+        },
+        es: {
+            heroTitle: 'Guía de Flujo de Estado de Contratos y Pagos',
+            heroSubtitle: 'Comprenda cómo funcionan los estados de contratos, firmas, órdenes de cambio, estados de pago y el saldo pendiente en FieldSync.',
+            contractTitle: '1. Flujo de Estado del Proyecto y Contrato',
+            contractSub: 'Cada proyecto comienza en Borrador (Draft) y avanza por envío, firma del cliente, ejecución y finalización.',
+            nodes: [
+                { title: 'Draft', sub: 'Proyecto inicial', cls: 'node-slate' },
+                { title: 'Sent to Client', sub: 'Auto (Firmar Luego)', cls: 'node-blue' },
+                { title: 'Signed', sub: 'Auto al firmar', cls: 'node-emerald' },
+                { title: 'Signed_Unpaid', sub: 'Pendiente de pago', cls: 'node-amber' },
+                { title: 'In-Progress', sub: 'Obra en curso', cls: 'node-indigo' },
+                { title: 'Remaining Balance', sub: 'Saldo pendiente', cls: 'node-amber' },
+                { title: 'Done', sub: 'Completado', cls: 'node-green' }
+            ],
+            branchChangeOrder: '<strong>Órdenes de Cambio y Revisiones:</strong> En estado <b>Sent to Client</b> o <b>Signed_Unpaid</b> puede usar <b>Add Change Order</b> para nuevas notas contractuales. En <b>Signed_Unpaid</b>, <b>Add Contract</b> también permite anular (<b>VOID</b>) el contrato anterior y crear uno nuevo.',
+            branchTerminated: '<strong>Rama de Terminación (Terminated):</strong> Seleccionar <b>Terminated</b> abre el formulario de terminación (motivo, fecha/hora y firma), genera un PDF de <b>Termination Doc</b> y muestra un aviso rojo en el proyecto.',
+            colStatus: 'Estado',
+            colTrigger: 'Cambio',
+            colDesc: 'Significado y Acciones Disponibles',
+            autoTag: 'Automático',
+            manualTag: 'Manual',
+            bothTag: 'Auto / Manual',
+            contractRows: [
+                { badge: 'Draft', pill: 'pill-slate', trigger: 'auto', desc: 'Estado inicial al crear un proyecto. Agregue notas y haga clic en <b>Add Contract</b>.' },
+                { badge: 'Sent to Client', pill: 'pill-blue', trigger: 'auto', desc: 'Se asigna automáticamente al elegir <b>Sign Later with Link</b>. Envía un enlace por correo al cliente y muestra el contrato como <b>Draft Contract</b>.' },
+                { badge: 'Signed', pill: 'pill-emerald', trigger: 'both', desc: 'Se asigna automáticamente al firmar en persona o por correo. Al elegirlo manualmente se abre el panel de firma.' },
+                { badge: 'Signed_Unpaid', pill: 'pill-amber', trigger: 'manual', desc: 'Contrato firmado pendiente de pago. Permite <b>Add Contract</b> (con opción de anular el anterior) y <b>Add Change Order</b>.' },
+                { badge: 'In-Porgress', pill: 'pill-indigo', trigger: 'manual', desc: 'Trabajo activo en sitio con el personal asignado.' },
+                { badge: 'Remaining Balance', pill: 'pill-amber', trigger: 'manual', desc: 'Trabajo casi listo o terminado con saldo todavía pendiente.' },
+                { badge: 'Done', pill: 'pill-green', trigger: 'manual', desc: 'Proyecto finalizado por completo.' },
+                { badge: 'Terminated', pill: 'pill-red', trigger: 'manual', desc: 'Requiere motivo y firma; guarda un documento PDF de terminación.' }
+            ],
+            docTitle: 'Etiquetas de Documentos de Contrato',
+            docItems: [
+                '<b>Draft Contract:</b> Enviado para firma remota; aún sin firmar.',
+                '<b>Signed Contract:</b> Firmado por el cliente con firma incrustada en el PDF.',
+                '<b>Change Order:</b> Anexo adicional con nuevas notas contractuales.',
+                '<b>Void Contract:</b> Contrato anterior anulado al emitir un reemplazo.',
+                '<b>Termination Doc:</b> Registro firmado de terminación del proyecto.'
+            ],
+            paymentTitle: '2. Flujo de Estado de Pago y Saldo Pendiente',
+            paymentSub: 'Registre depósitos, pagos parciales, recibos y consulte el saldo pendiente en tiempo real.',
+            paymentNodes: [
+                { title: 'N/A', sub: 'Inicial', cls: 'node-slate' },
+                { title: 'Unpaid', sub: 'Sin pagar', cls: 'node-amber' },
+                { title: 'Deposit Paid', sub: 'Auto con Depósito Completo', cls: 'node-blue' },
+                { title: 'Paid in Full', sub: 'Saldo = $0.00', cls: 'node-green' }
+            ],
+            paymentRows: [
+                { badge: 'N/A', pill: 'pill-slate', trigger: 'auto', desc: 'Estado de pago por defecto al crear un proyecto.' },
+                { badge: 'Unpaid', pill: 'pill-amber', trigger: 'manual', desc: 'Esperando el primer pago del cliente.' },
+                { badge: 'Deposit Paid', pill: 'pill-blue', trigger: 'both', desc: 'Se asigna <b>automáticamente</b> al registrar un pago con <b>Deposit Paid Full</b> marcado, o manualmente por Gerente/Admin.' },
+                { badge: 'Paid in Full', pill: 'pill-green', trigger: 'manual', desc: 'Marque cuando todos los pagos se reciban y el saldo pendiente sea <b>$0.00</b>.' }
+            ],
+            formulaTitle: 'Cálculo del Saldo Pendiente (Remaining Balance)',
+            formulaText: 'Saldo Pendiente = max(0, Total de Contratos Activos - Suma de Todos los Pagos)',
+            formulaNotes: [
+                '<b>Múltiples Pagos:</b> Puede agregar todos los pagos necesarios (Efectivo, Tarjeta, Cheque, Zelle, Transferencia) con fotos o PDFs de recibos.',
+                '<b>Órdenes de Cambio Incluidas:</b> Suma contratos activos y órdenes de cambio; excluye contratos anulados (VOID).',
+                '<b>Antes del Contrato:</b> Si aún no hay contrato activo, calcula con las notas contractuales y excluye las notas <b>Uncontracted</b>.'
+            ],
+            roleTitle: '3. Permisos por Rol',
+            roleRows: [
+                { role: 'Admin y Manager', desc: 'Pueden actualizar estados de proyecto y pago, crear contratos, registrar pagos y ver precios.' },
+                { role: 'Crew (con permiso de ver contrato y pago ACTIVADO)', desc: 'Puede ver contratos, pagos, saldo pendiente y precios de notas en proyectos asignados.' },
+                { role: 'Crew (con permiso DESACTIVADO)', desc: 'Solo ve notas sin precios y únicamente puede agregar notas <b>Uncontracted</b> sin precio. Contratos, pagos y saldo están ocultos.' }
+            ]
+        }
+    };
+
+    const c = copy[lang] || copy.en;
+
+    const renderTrigger = (trigger) => {
+        if (trigger === 'auto') return `<span class="trigger-tag trigger-auto">${c.autoTag}</span>`;
+        if (trigger === 'both') return `<span class="trigger-tag trigger-both">${c.bothTag}</span>`;
+        return `<span class="trigger-tag trigger-manual">${c.manualTag}</span>`;
+    };
+
+    const renderFlowTrack = (nodes) => nodes.map((n, idx) => `
+        <div class="flow-node ${n.cls}">
+            <span class="flow-node-title">${n.title}</span>
+            <span class="flow-node-sub">${n.sub}</span>
+        </div>
+        ${idx < nodes.length - 1 ? '<span class="flow-arrow">→</span>' : ''}
+    `).join('');
+
+    container.innerHTML = `
+        <div class="help-hero">
+            <h2>${c.heroTitle}</h2>
+            <p>${c.heroSubtitle}</p>
+        </div>
+
+        <div class="help-card">
+            <h3>📄 ${c.contractTitle}</h3>
+            <p class="help-subtitle">${c.contractSub}</p>
+
+            <div class="flow-track" id="help-contract-flow-diagram">
+                ${renderFlowTrack(c.nodes)}
+            </div>
+
+            <div class="flow-branch-row">
+                <div class="flow-branch-box branch-blue">${c.branchChangeOrder}</div>
+                <div class="flow-branch-box branch-red">${c.branchTerminated}</div>
+            </div>
+
+            <div class="help-table-wrap">
+                <table class="help-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 170px;">${c.colStatus}</th>
+                            <th style="width: 130px;">${c.colTrigger}</th>
+                            <th>${c.colDesc}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${c.contractRows.map(r => `
+                            <tr>
+                                <td><span class="status-pill ${r.pill}">${r.badge}</span></td>
+                                <td>${renderTrigger(r.trigger)}</td>
+                                <td>${r.desc}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 18px; padding: 14px 16px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <div style="font-weight: 700; font-size: 14px; color: #0f172a; margin-bottom: 8px;">${c.docTitle}</div>
+                <ul style="margin: 0; padding-left: 18px; font-size: 13px; color: #334155; display: flex; flex-direction: column; gap: 5px;">
+                    ${c.docItems.map(item => `<li>${item}</li>`).join('')}
+                </ul>
+            </div>
+        </div>
+
+        <div class="help-card">
+            <h3>💳 ${c.paymentTitle}</h3>
+            <p class="help-subtitle">${c.paymentSub}</p>
+
+            <div class="flow-track" id="help-payment-flow-diagram">
+                ${renderFlowTrack(c.paymentNodes)}
+            </div>
+
+            <div class="help-table-wrap">
+                <table class="help-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 170px;">${c.colStatus}</th>
+                            <th style="width: 130px;">${c.colTrigger}</th>
+                            <th>${c.colDesc}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${c.paymentRows.map(r => `
+                            <tr>
+                                <td><span class="status-pill ${r.pill}">${r.badge}</span></td>
+                                <td>${renderTrigger(r.trigger)}</td>
+                                <td>${r.desc}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <div style="font-weight: 700; font-size: 15px; color: #0f172a;">${c.formulaTitle}</div>
+                <div class="formula-box">${c.formulaText}</div>
+                <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; color: #334155; display: flex; flex-direction: column; gap: 6px;">
+                    ${c.formulaNotes.map(note => `<li>${note}</li>`).join('')}
+                </ul>
+            </div>
+        </div>
+
+        <div class="help-card">
+            <h3>👥 ${c.roleTitle}</h3>
+            <div class="help-table-wrap">
+                <table class="help-table">
+                    <tbody>
+                        ${c.roleRows.map(r => `
+                            <tr>
+                                <td style="width: 280px; font-weight: 700; color: #0f172a;">${r.role}</td>
+                                <td>${r.desc}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
 }
 
 // Updated Login function to "redirect"
@@ -2601,13 +2980,27 @@ function renderCompanyEmployees(employees) {
             `;
         }
 
-        const roleText = t(emp.role ? emp.role.toLowerCase() : '', emp.role || 'crew');
+        const empRole = (emp.role || 'crew').toLowerCase();
+        const roleText = t(empRole, emp.role || 'crew');
+        const escapedUsername = emp.username.replace(/'/g, "\\'");
+        let roleCellHtml = '';
+        if (isSelf || empRole === 'super admin') {
+            roleCellHtml = `<span title="${isSelf ? t('cannot_change_own_role', 'You cannot change your own role') : ''}" style="background: #f1f5f9; padding: 4px 10px; border-radius: 4px; font-size: 12.5px; font-weight: 500; display: inline-block;">${escapeHtml(roleText)}</span>`;
+        } else {
+            roleCellHtml = `
+                <select class="admin-role-select" data-username="${escapeHtml(emp.username)}" data-prev-role="${escapeHtml(empRole)}" onchange="changeEmployeeRole('${escapedUsername}', this)" style="padding: 4px 8px; font-size: 12.5px; font-weight: 500; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; cursor: pointer;">
+                    <option value="admin" ${empRole === 'admin' ? 'selected' : ''}>${escapeHtml(t('admin', 'Admin'))}</option>
+                    <option value="manager" ${empRole === 'manager' ? 'selected' : ''}>${escapeHtml(t('manager', 'Manager'))}</option>
+                    <option value="crew" ${empRole === 'crew' ? 'selected' : ''}>${escapeHtml(t('crew', 'Crew'))}</option>
+                </select>
+            `;
+        }
 
         return `
             <tr style="border-bottom: 1px solid #f1f5f9; transition: background 0.15s ease;">
                 <td style="padding: 12px; font-weight: 600; color: #1e293b;">${escapeHtml(emp.fullname || emp.username)}</td>
                 <td style="padding: 12px; font-family: monospace; color: #475569;">${escapeHtml(emp.username)}</td>
-                <td style="padding: 12px; color: #334155;"><span style="background: #f1f5f9; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500;">${escapeHtml(roleText)}</span></td>
+                <td style="padding: 12px; color: #334155;">${roleCellHtml}</td>
                 <td style="padding: 12px; color: #475569;">${emp.email ? `<a href="mailto:${encodeURI(emp.email)}" style="color: var(--brand-blue); text-decoration: none;">${escapeHtml(emp.email)}</a>` : '<span style="color: #cbd5e1;">-</span>'}</td>
                 <td style="padding: 12px; color: #475569;">${emp.cellphone ? `<a href="tel:${encodeURI(emp.cellphone)}" style="color: var(--brand-blue); text-decoration: none;">${escapeHtml(emp.cellphone)}</a>` : '<span style="color: #cbd5e1;">-</span>'}</td>
                 <td style="padding: 12px;">${statusBadge}</td>
@@ -2619,6 +3012,52 @@ function renderCompanyEmployees(employees) {
             </tr>
         `;
     }).join('');
+}
+
+async function changeEmployeeRole(username, selectEl) {
+    if (!selectEl) return;
+    const newRole = selectEl.value;
+    const prevRole = selectEl.getAttribute('data-prev-role') || '';
+    if (newRole === prevRole) return;
+
+    const newRoleLabel = t(newRole, newRole);
+    const confirmMsg = `${t('confirm_change_role', "Are you sure you want to change this user's role?")} (${username} → ${newRoleLabel})`;
+    if (!confirm(confirmMsg)) {
+        selectEl.value = prevRole;
+        return;
+    }
+
+    selectEl.disabled = true;
+    try {
+        const res = await fetch('/api/admin/update-user-role', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                username,
+                role: newRole,
+                adminUsername: sessionStorage.getItem('username') || ''
+            })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+            selectEl.value = prevRole;
+            alert(data.message || "Failed to update user role");
+            return;
+        }
+
+        selectEl.setAttribute('data-prev-role', newRole);
+        await loadCompanyPeople();
+        if (typeof loadAdminConsole === 'function') {
+            await loadAdminConsole();
+        }
+    } catch (err) {
+        console.error("changeEmployeeRole error:", err);
+        selectEl.value = prevRole;
+        alert("Network error updating user role");
+    } finally {
+        selectEl.disabled = false;
+    }
 }
 
 async function toggleUserActiveStatus(username, activate, event) {
@@ -4392,7 +4831,7 @@ window.addEventListener('DOMContentLoaded', () => {
         hash = 'dashboard';
     }
     
-    const defaultView = username ? (hash || 'dashboard') : 'login';
+    const defaultView = (hash === 'help') ? 'help' : (username ? (hash || 'dashboard') : 'login');
     
     window.history.replaceState({ view: defaultView }, '', '#' + defaultView);
     navigate(defaultView, false);

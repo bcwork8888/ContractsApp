@@ -882,6 +882,55 @@ describe('FieldSync / CCC Contracts API Test Suite', () => {
             expect(finalLoginRes.body.success).toBe(true);
         });
 
+        test('POST /api/admin/update-user-role - admin can change employee role in People grid', async () => {
+            // 1. Change crewUser from crew -> manager
+            const toMgrRes = await request(app)
+                .post('/api/admin/update-user-role')
+                .send({ username: crewUser, role: 'manager', adminUsername: adminUser });
+            expect(toMgrRes.statusCode).toBe(200);
+            expect(toMgrRes.body.success).toBe(true);
+            expect(toMgrRes.body.role).toBe('manager');
+
+            // Verify company-data reflects manager role in employees & managers list
+            const compData1 = await request(app).get(`/api/admin/company-data?company=${encodeURIComponent(testCompany)}`);
+            expect(compData1.statusCode).toBe(200);
+            const emp1 = compData1.body.employees.find(e => e.username === crewUser);
+            expect(emp1.role).toBe('manager');
+            expect(compData1.body.managers.some(m => m.username === crewUser)).toBe(true);
+            expect(compData1.body.crews.some(c => c.username === crewUser)).toBe(false);
+
+            // 2. Change crewUser from manager -> admin
+            const toAdminRes = await request(app)
+                .post('/api/admin/update-user-role')
+                .send({ username: crewUser, role: 'admin', adminUsername: adminUser });
+            expect(toAdminRes.statusCode).toBe(200);
+            expect(toAdminRes.body.role).toBe('admin');
+
+            // 3. Reject invalid role (e.g., super admin)
+            const invalidRoleRes = await request(app)
+                .post('/api/admin/update-user-role')
+                .send({ username: crewUser, role: 'super admin', adminUsername: adminUser });
+            expect(invalidRoleRes.statusCode).toBe(400);
+
+            // 4. Reject admin changing own role
+            const selfChangeRes = await request(app)
+                .post('/api/admin/update-user-role')
+                .send({ username: adminUser, role: 'crew', adminUsername: adminUser });
+            expect(selfChangeRes.statusCode).toBe(400);
+
+            // 5. Restore crewUser back to crew and reject non-admin attempting to change roles
+            const backToCrewRes = await request(app)
+                .post('/api/admin/update-user-role')
+                .send({ username: crewUser, role: 'crew', adminUsername: adminUser });
+            expect(backToCrewRes.statusCode).toBe(200);
+            expect(backToCrewRes.body.role).toBe('crew');
+
+            const nonAdminRes = await request(app)
+                .post('/api/admin/update-user-role')
+                .send({ username: adminUser, role: 'crew', adminUsername: crewUser });
+            expect(nonAdminRes.statusCode).toBe(403);
+        });
+
         test('POST /api/signup - saves email and phone number and renders on admin People grid as pending', async () => {
             const pendingEmpUser = `pending_emp_${Date.now()}`;
             const testEmail = `emp_${Date.now()}@testbuild.com`;

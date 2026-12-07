@@ -1574,6 +1574,53 @@ app.post('/api/admin/toggle-user-status', async (req, res) => {
     });
 });
 
+// API: Admin updates an employee's role (admin / manager / crew)
+app.post('/api/admin/update-user-role', async (req, res) => {
+    const { username, role, adminUsername } = req.body;
+    if (!username || !role) {
+        return res.status(400).json({ success: false, message: "Username and role are required" });
+    }
+
+    const normalizedRole = String(role).trim().toLowerCase();
+    const allowedRoles = ['admin', 'manager', 'crew'];
+    if (!allowedRoles.includes(normalizedRole)) {
+        return res.status(400).json({ success: false, message: "Invalid role. Allowed roles are admin, manager, and crew." });
+    }
+
+    const data = await getData();
+    const targetUser = data.users.find(u => u.username.toLowerCase() === String(username).trim().toLowerCase());
+    if (!targetUser) {
+        return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    if ((targetUser.role || '').toLowerCase() === 'super admin') {
+        return res.status(403).json({ success: false, message: "Cannot change the role of a Super Admin account." });
+    }
+
+    if (adminUsername) {
+        const actingUser = data.users.find(u => u.username.toLowerCase() === String(adminUsername).trim().toLowerCase());
+        if (!actingUser || (actingUser.role !== 'admin' && actingUser.role !== 'super admin')) {
+            return res.status(403).json({ success: false, message: "Only administrators can change user roles." });
+        }
+        if (actingUser.username.toLowerCase() === targetUser.username.toLowerCase()) {
+            return res.status(400).json({ success: false, message: "You cannot change your own role." });
+        }
+        if (actingUser.role === 'admin' && (actingUser.company || '').trim().toLowerCase() !== (targetUser.company || '').trim().toLowerCase()) {
+            return res.status(403).json({ success: false, message: "You can only change roles for employees in your own company." });
+        }
+    }
+
+    targetUser.role = normalizedRole;
+    await saveData(data);
+
+    res.json({
+        success: true,
+        username: targetUser.username,
+        role: targetUser.role,
+        message: `Role for ${targetUser.username} updated to ${targetUser.role}.`
+    });
+});
+
 // API: Admin triggers password reset email for an employee (no temporary password)
 app.post('/api/admin/reset-user-password', async (req, res) => {
     const { username } = req.body;

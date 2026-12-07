@@ -156,4 +156,19 @@ describe('Add Contract Step 1 (Review & Add Notes) Flow Tests', () => {
         expect(isNoteUncontracted({ uncontract: undefined })).toBe(false);
         expect(isNoteUncontracted({})).toBe(false);
     });
+
+    test('Help page view and Contract/Payment status flow guide exist in HTML and JS', () => {
+        expect(indexHtml).toContain('id="header-help-link"');
+        expect(indexHtml).toContain('id="work-status-help-btn"');
+        expect(indexHtml).toContain('id="help-view"');
+        expect(indexHtml).toContain('id="help-page-content"');
+
+        expect(scriptJs).toContain('function openHelpPage(');
+        expect(scriptJs).toContain('function goBackFromHelp(');
+        expect(scriptJs).toContain('function renderHelpPage(');
+        expect(scriptJs).toContain('help-contract-flow-diagram');
+        expect(scriptJs).toContain('help-payment-flow-diagram');
+        expect(scriptJs).toContain('Deposit Paid Full');
+        expect(scriptJs).toContain('Remaining Balance = max(0, Total Active Contracts - Sum of All Recorded Payments)');
+    });
 });

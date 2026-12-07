@@ -2790,6 +2790,278 @@
               "receipts": []
             }
           ]
+        },
+        {
+          "id": 1796680552096,
+          "name": "Updated Jest Project - 456 Updated St",
+          "projectName": "Updated Jest Project",
+          "workingAddress": "456 Updated St",
+          "customerName": "John Doe",
+          "customerPhone": "555-0199",
+          "customerBillingAddress": "456 Updated St",
+          "customerEmail": "",
+          "contracts": [
+            {
+              "id": 1796680552132,
+              "customer": "John Doe",
+              "seller": "alice",
+              "price": 3500,
+              "date": "2026-09-28",
+              "template": "company_default",
+              "phone": "",
+              "email": "johndoe@example.com",
+              "isChangeOrder": false,
+              "expirationDate": "",
+              "items": [
+                {
+                  "description": "Roof Installation",
+                  "qty": 1,
+                  "rate": 3500
+                }
+              ],
+              "signatureToken": "token_3jnoq41timxdt7mis",
+              "token": "token_3jnoq41timxdt7mis",
+              "signature": "",
+              "signed": false,
+              "emailDelivery": {
+                "success": true,
+                "simulated": true,
+                "id": "sim_1796680552133_bu7k9c"
+              }
+            }
+          ],
+          "notes": [
+            {
+              "id": 1796680552173,
+              "content": "Completed initial site inspection.",
+              "price": 500,
+              "uncontract": false,
+              "date": "12/7/2026, 4:55:52 PM",
+              "photos": []
+            },
+            {
+              "id": 1796680552181,
+              "content": "Optional excluded work item",
+              "price": 350,
+              "uncontract": true,
+              "date": "12/7/2026, 4:55:52 PM",
+              "photos": [],
+              "modifiedAt": 1796680552188
+            }
+          ],
+          "status": "Sent to Client",
+          "paymentStatus": "Deposit Paid",
+          "crewsViewContractPayment": false,
+          "terminationDoc": {
+            "text": "Customer requested cancellation due to material supply delays.",
+            "reason": "Customer requested cancellation due to material supply delays.",
+            "signature": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+            "date": "2026-10-24",
+            "dateTime": "2026-10-24 17:15",
+            "timestamp": 1796680552108
+          }
+        },
+        {
+          "id": 1796680552284,
+          "name": "Payment Math Verification Project - 789 Balance Way",
+          "projectName": "Payment Math Verification Project",
+          "workingAddress": "789 Balance Way",
+          "customerName": "Payment Customer",
+          "customerPhone": "555-8888",
+          "customerBillingAddress": "789 Balance Way",
+          "customerEmail": "payment.cust@example.com",
+          "contracts": [
+            {
+              "id": 1796680552289,
+              "customer": "Payment Customer",
+              "seller": "alice",
+              "price": 5000,
+              "date": "2026-11-25",
+              "template": "company_default",
+              "phone": "",
+              "email": "payment.cust@example.com",
+              "isChangeOrder": false,
+              "expirationDate": "",
+              "items": [
+                {
+                  "description": "Main Project Scope",
+                  "qty": 1,
+                  "rate": 5000
+                }
+              ],
+              "signature": "",
+              "signed": true
+            }
+          ],
+          "notes": [],
+          "status": "Signed",
+          "paymentStatus": "Deposit Paid",
+          "crewsViewContractPayment": false,
+          "payments": [
+            {
+              "id": 1796680552294,
+              "amount": 1500,
+              "date": "2026-11-25",
+              "method": "Check",
+              "depositPaidFull": false,
+              "notes": "Initial deposit check #101",
+              "receipts": []
+            },
+            {
+              "id": 1796680552298,
+              "amount": 1500,
+              "date": "2026-11-26",
+              "method": "Credit Card",
+              "depositPaidFull": true,
+              "notes": "Deposit paid in full milestone",
+              "receipts": []
+            },
+            {
+              "id": 1796680552302,
+              "amount": 2000,
+              "date": "2026-11-27",
+              "method": "Bank Transfer",
+              "depositPaidFull": false,
+              "notes": "Final balance settlement",
+              "receipts": []
+            }
+          ]
+        },
+        {
+          "id": 1796680958662,
+          "name": "Updated Jest Project - 456 Updated St",
+          "projectName": "Updated Jest Project",
+          "workingAddress": "456 Updated St",
+          "customerName": "John Doe",
+          "customerPhone": "555-0199",
+          "customerBillingAddress": "456 Updated St",
+          "customerEmail": "",
+          "contracts": [
+            {
+              "id": 1796680958708,
+              "customer": "John Doe",
+              "seller": "alice",
+              "price": 3500,
+              "date": "2026-09-28",
+              "template": "company_default",
+              "phone": "",
+              "email": "johndoe@example.com",
+              "isChangeOrder": false,
+              "expirationDate": "",
+              "items": [
+                {
+                  "description": "Roof Installation",
+                  "qty": 1,
+                  "rate": 3500
+                }
+              ],
+              "signatureToken": "token_z1op1aydnmxdtgc8k",
+              "token": "token_z1op1aydnmxdtgc8k",
+              "signature": "",
+              "signed": false,
+              "emailDelivery": {
+                "success": true,
+                "simulated": true,
+                "id": "sim_1796680958710_d02hqj"
+              }
+            }
+          ],
+          "notes": [
+            {
+              "id": 1796680958756,
+              "content": "Completed initial site inspection.",
+              "price": 500,
+              "uncontract": false,
+              "date": "12/7/2026, 5:02:38 PM",
+              "photos": []
+            },
+            {
+              "id": 1796680958765,
+              "content": "Optional excluded work item",
+              "price": 350,
+              "uncontract": true,
+              "date": "12/7/2026, 5:02:38 PM",
+              "photos": [],
+              "modifiedAt": 1796680958772
+            }
+          ],
+          "status": "Sent to Client",
+          "paymentStatus": "Deposit Paid",
+          "crewsViewContractPayment": false,
+          "terminationDoc": {
+            "text": "Customer requested cancellation due to material supply delays.",
+            "reason": "Customer requested cancellation due to material supply delays.",
+            "signature": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+            "date": "2026-10-24",
+            "dateTime": "2026-10-24 17:15",
+            "timestamp": 1796680958683
+          }
+        },
+        {
+          "id": 1796680958882,
+          "name": "Payment Math Verification Project - 789 Balance Way",
+          "projectName": "Payment Math Verification Project",
+          "workingAddress": "789 Balance Way",
+          "customerName": "Payment Customer",
+          "customerPhone": "555-8888",
+          "customerBillingAddress": "789 Balance Way",
+          "customerEmail": "payment.cust@example.com",
+          "contracts": [
+            {
+              "id": 1796680958885,
+              "customer": "Payment Customer",
+              "seller": "alice",
+              "price": 5000,
+              "date": "2026-11-25",
+              "template": "company_default",
+              "phone": "",
+              "email": "payment.cust@example.com",
+              "isChangeOrder": false,
+              "expirationDate": "",
+              "items": [
+                {
+                  "description": "Main Project Scope",
+                  "qty": 1,
+                  "rate": 5000
+                }
+              ],
+              "signature": "",
+              "signed": true
+            }
+          ],
+          "notes": [],
+          "status": "Signed",
+          "paymentStatus": "Deposit Paid",
+          "crewsViewContractPayment": false,
+          "payments": [
+            {
+              "id": 1796680958889,
+              "amount": 1500,
+              "date": "2026-11-25",
+              "method": "Check",
+              "depositPaidFull": false,
+              "notes": "Initial deposit check #101",
+              "receipts": []
+            },
+            {
+              "id": 1796680958894,
+              "amount": 1500,
+              "date": "2026-11-26",
+              "method": "Credit Card",
+              "depositPaidFull": true,
+              "notes": "Deposit paid in full milestone",
+              "receipts": []
+            },
+            {
+              "id": 1796680958897,
+              "amount": 2000,
+              "date": "2026-11-27",
+              "method": "Bank Transfer",
+              "depositPaidFull": false,
+              "notes": "Final balance settlement",
+              "receipts": []
+            }
+          ]
         }
       ],
       "active": true,
@@ -8403,6 +8675,766 @@
       "approved": true,
       "active": false,
       "deactivated": true
+    },
+    {
+      "username": "testuser_1796680552053",
+      "password": "password123",
+      "fullname": "Test User",
+      "company": "Demo Company 1796680552053",
+      "companyId": "CID-FJYYB2",
+      "role": "admin",
+      "email": "admin@example.com",
+      "cellphone": "123-456-7890",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "mgr_email_1796680552058",
+      "password": "password123",
+      "fullname": "Manager Email Only",
+      "company": "Demo Company",
+      "companyId": "CID-DEMO01",
+      "role": "manager",
+      "email": "manager@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": false
+    },
+    {
+      "username": "crew_email_1796680552061",
+      "password": "password123",
+      "fullname": "Crew Email Only",
+      "company": "Demo Company",
+      "companyId": "CID-DEMO01",
+      "role": "crew",
+      "email": "crew.only@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": false
+    },
+    {
+      "username": "admin_1796680552065",
+      "password": "password123",
+      "fullname": "Acme Admin",
+      "company": "Acme Build 1796680552065",
+      "companyId": "CID-S98UX8",
+      "role": "admin",
+      "email": "admin_1796680552065@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "delta_admin1_1796680552076",
+      "password": "password123",
+      "fullname": "Delta Admin 1",
+      "company": "Delta Corp 1796680552076",
+      "companyId": "CID-FPME9Z",
+      "role": "admin",
+      "email": "delta_admin1_1796680552076@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "delta_admin2_1796680552079",
+      "password": "password123",
+      "fullname": "Delta Admin 2",
+      "company": "Delta Corp 1796680552076",
+      "companyId": "CID-FPME9Z",
+      "role": "admin",
+      "email": "delta_admin2_1796680552079@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "delta_crew1_1796680552082",
+      "password": "password123",
+      "fullname": "Delta Crew 1",
+      "company": "Delta Corp 1796680552076",
+      "companyId": "CID-FPME9Z",
+      "role": "crew",
+      "email": "delta_crew1_1796680552082@example.com",
+      "cellphone": "555-123-4567",
+      "folders": [],
+      "approved": false
+    },
+    {
+      "username": "admin_pwd_1796680552014",
+      "password": "brandNewPassword99",
+      "fullname": "Admin Resetter",
+      "company": "Reset Co 1796680552014",
+      "companyId": "CID-CKYGEG",
+      "role": "admin",
+      "email": "admin.resetter@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "crew_pwd_1796680552014",
+      "password": "crewNewPassword99",
+      "fullname": "Crew Worker",
+      "company": "Reset Co 1796680552014",
+      "companyId": "CID-CKYGEG",
+      "role": "crew",
+      "email": "crew.resetter@example.com",
+      "cellphone": "555-1234",
+      "folders": [],
+      "approved": true,
+      "active": true
+    },
+    {
+      "username": "admin_people_1796680552014",
+      "password": "password123",
+      "fullname": "Admin People Test",
+      "company": "People Co 1796680552014",
+      "companyId": "CID-4ECZQB",
+      "role": "admin",
+      "email": "admin.people@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "crew_people_1796680552014",
+      "password": "crewAdminResetPass2026",
+      "fullname": "Crew People Test",
+      "company": "People Co 1796680552014",
+      "companyId": "CID-4ECZQB",
+      "role": "crew",
+      "email": "crew.people@example.com",
+      "cellphone": "555-9876",
+      "folders": [],
+      "approved": true,
+      "active": true
+    },
+    {
+      "username": "crew_denied_1796680552240",
+      "password": "deniedPass123",
+      "fullname": "Denied Crew Candidate",
+      "company": "People Co 1796680552014",
+      "companyId": "CID-4ECZQB",
+      "role": "crew",
+      "email": "crew_denied_1796680552240@example.com",
+      "cellphone": "555-4321",
+      "folders": [],
+      "approved": true,
+      "active": true
+    },
+    {
+      "username": "pending_emp_1796680552278",
+      "password": "password123",
+      "fullname": "Pending Employee Person",
+      "company": "People Co 1796680552014",
+      "companyId": "CID-4ECZQB",
+      "role": "crew",
+      "email": "emp_1796680552278@testbuild.com",
+      "cellphone": "555-223-9988",
+      "folders": [],
+      "approved": false
+    },
+    {
+      "username": "noteadmin_1796680552014",
+      "password": "password123",
+      "fullname": "Note Admin",
+      "company": "NoteCo_1796680552014",
+      "companyId": "CID-JEPYEP",
+      "role": "admin",
+      "email": "admin_1796680552014@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "notemgr_1796680552014",
+      "password": "password123",
+      "fullname": "Note Manager",
+      "company": "NoteCo_1796680552014",
+      "companyId": "CID-JEPYEP",
+      "role": "manager",
+      "email": "mgr_1796680552014@example.com",
+      "cellphone": "",
+      "folders": [
+        {
+          "id": 1796680552321,
+          "name": "Crew Note Project - 100 Main St",
+          "projectName": "Crew Note Project",
+          "workingAddress": "100 Main St",
+          "customerName": "Jane Customer",
+          "customerPhone": "555-1111",
+          "customerBillingAddress": "100 Main St",
+          "customerEmail": "jane@example.com",
+          "contracts": [],
+          "notes": [
+            {
+              "id": 1796680552327,
+              "content": "Initial site preparation required.",
+              "price": "150.00",
+              "uncontract": false,
+              "date": "12/7/2026, 4:55:52 PM",
+              "photos": [],
+              "replies": [
+                {
+                  "id": 1796680552335,
+                  "username": "notecrew_1796680552014",
+                  "fullname": "Note Crew Worker",
+                  "role": "crew",
+                  "content": "Materials have been ordered and will arrive Monday.",
+                  "date": "12/7/2026, 4:55:52 PM"
+                },
+                {
+                  "id": 1796680552339,
+                  "username": "notemgr_1796680552014",
+                  "fullname": "Note Manager",
+                  "role": "manager",
+                  "content": "Great, thanks for the update. Ensure permits are on site.",
+                  "date": "12/7/2026, 4:55:52 PM"
+                }
+              ]
+            }
+          ],
+          "status": "Draft",
+          "paymentStatus": "N/A",
+          "crewsViewContractPayment": false,
+          "crews": [
+            "notecrew_1796680552014"
+          ],
+          "crew": "notecrew_1796680552014"
+        }
+      ],
+      "approved": true,
+      "active": true
+    },
+    {
+      "username": "notecrew_1796680552014",
+      "password": "password123",
+      "fullname": "Note Crew Worker",
+      "company": "NoteCo_1796680552014",
+      "companyId": "CID-JEPYEP",
+      "role": "crew",
+      "email": "crew_1796680552014@example.com",
+      "cellphone": "555-9090",
+      "folders": [],
+      "approved": true,
+      "active": true
+    },
+    {
+      "username": "mgr_perm_1796680552544",
+      "password": "Password123!",
+      "fullname": "Manager Perm",
+      "company": "CrewPerm Corp 1796680552544",
+      "companyId": "CID-AX7LYX",
+      "role": "admin",
+      "email": "mgr_perm_1796680552544@example.com",
+      "cellphone": "",
+      "folders": [
+        {
+          "id": 1796680552557,
+          "name": "Restricted Project - 100 Secret St",
+          "projectName": "Restricted Project",
+          "workingAddress": "100 Secret St",
+          "customerName": "Jane Client",
+          "customerPhone": "555-1111",
+          "customerBillingAddress": "200 Billing Ave",
+          "customerEmail": "jane@example.com",
+          "contracts": [
+            {
+              "id": 1796680552572,
+              "customer": "Jane Client",
+              "seller": "Manager Perm",
+              "price": 2500,
+              "date": "2026-12-01",
+              "template": "company_default",
+              "phone": "",
+              "email": "",
+              "isChangeOrder": false,
+              "expirationDate": "",
+              "items": [
+                {
+                  "description": "Install cabinets",
+                  "price": 2500
+                }
+              ],
+              "signature": "",
+              "signed": true
+            }
+          ],
+          "notes": [
+            {
+              "id": 1796680552569,
+              "content": "Install cabinets",
+              "price": "2500.00",
+              "uncontract": false,
+              "date": "12/7/2026, 4:55:52 PM",
+              "photos": []
+            },
+            {
+              "id": 1796680552601,
+              "content": "Crew field update 1",
+              "price": null,
+              "uncontract": true,
+              "date": "12/7/2026, 4:55:52 PM",
+              "photos": []
+            },
+            {
+              "id": 1796680552604,
+              "content": "Crew field update 2",
+              "price": null,
+              "uncontract": true,
+              "date": "12/7/2026, 4:55:52 PM",
+              "photos": []
+            },
+            {
+              "id": 1796680552616,
+              "content": "Crew contracted note allowed",
+              "price": "400.00",
+              "uncontract": false,
+              "date": "12/7/2026, 4:55:52 PM",
+              "photos": []
+            }
+          ],
+          "status": "Signed",
+          "paymentStatus": "Deposit Paid",
+          "crewsViewContractPayment": true,
+          "crews": [
+            "crew_perm_1796680552544"
+          ],
+          "crew": "crew_perm_1796680552544",
+          "payments": [
+            {
+              "id": 1796680552575,
+              "amount": 1000,
+              "date": "2026-12-01",
+              "method": "Check",
+              "depositPaidFull": true,
+              "notes": "Initial deposit",
+              "receipts": []
+            }
+          ]
+        }
+      ],
+      "approved": true
+    },
+    {
+      "username": "crew_perm_1796680552544",
+      "password": "Password123!",
+      "fullname": "Crew Perm",
+      "company": "CrewPerm Corp 1796680552544",
+      "companyId": "CID-AX7LYX",
+      "role": "crew",
+      "email": "crew_perm_1796680552544@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true,
+      "active": true
+    },
+    {
+      "username": "admin_status_1796680552672",
+      "password": "Password123!",
+      "fullname": "Admin Status Tester",
+      "company": "Status Test Corp 1796680552672",
+      "companyId": "CID-VNK3Z5",
+      "role": "admin",
+      "email": "admin_status@example.com",
+      "cellphone": "555-0100",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "crew_status_1796680552672",
+      "password": "Password123!",
+      "fullname": "Target Crew Worker",
+      "company": "Status Test Corp 1796680552672",
+      "companyId": "CID-VNK3Z5",
+      "role": "crew",
+      "email": "target_crew@example.com",
+      "cellphone": "555-0200",
+      "folders": [],
+      "approved": true,
+      "active": false,
+      "deactivated": true
+    },
+    {
+      "username": "testuser_1796680958619",
+      "password": "password123",
+      "fullname": "Test User",
+      "company": "Demo Company 1796680958619",
+      "companyId": "CID-NEWQEC",
+      "role": "admin",
+      "email": "admin@example.com",
+      "cellphone": "123-456-7890",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "mgr_email_1796680958623",
+      "password": "password123",
+      "fullname": "Manager Email Only",
+      "company": "Demo Company",
+      "companyId": "CID-DEMO01",
+      "role": "manager",
+      "email": "manager@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": false
+    },
+    {
+      "username": "crew_email_1796680958626",
+      "password": "password123",
+      "fullname": "Crew Email Only",
+      "company": "Demo Company",
+      "companyId": "CID-DEMO01",
+      "role": "crew",
+      "email": "crew.only@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": false
+    },
+    {
+      "username": "admin_1796680958629",
+      "password": "password123",
+      "fullname": "Acme Admin",
+      "company": "Acme Build 1796680958629",
+      "companyId": "CID-6G7NQM",
+      "role": "admin",
+      "email": "admin_1796680958629@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "delta_admin1_1796680958634",
+      "password": "password123",
+      "fullname": "Delta Admin 1",
+      "company": "Delta Corp 1796680958634",
+      "companyId": "CID-MTJ5TH",
+      "role": "admin",
+      "email": "delta_admin1_1796680958634@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "delta_admin2_1796680958638",
+      "password": "password123",
+      "fullname": "Delta Admin 2",
+      "company": "Delta Corp 1796680958634",
+      "companyId": "CID-MTJ5TH",
+      "role": "admin",
+      "email": "delta_admin2_1796680958638@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "delta_crew1_1796680958641",
+      "password": "password123",
+      "fullname": "Delta Crew 1",
+      "company": "Delta Corp 1796680958634",
+      "companyId": "CID-MTJ5TH",
+      "role": "crew",
+      "email": "delta_crew1_1796680958641@example.com",
+      "cellphone": "555-123-4567",
+      "folders": [],
+      "approved": false
+    },
+    {
+      "username": "admin_pwd_1796680958588",
+      "password": "brandNewPassword99",
+      "fullname": "Admin Resetter",
+      "company": "Reset Co 1796680958588",
+      "companyId": "CID-J32K6U",
+      "role": "admin",
+      "email": "admin.resetter@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "crew_pwd_1796680958588",
+      "password": "crewNewPassword99",
+      "fullname": "Crew Worker",
+      "company": "Reset Co 1796680958588",
+      "companyId": "CID-J32K6U",
+      "role": "crew",
+      "email": "crew.resetter@example.com",
+      "cellphone": "555-1234",
+      "folders": [],
+      "approved": true,
+      "active": true
+    },
+    {
+      "username": "admin_people_1796680958588",
+      "password": "password123",
+      "fullname": "Admin People Test",
+      "company": "People Co 1796680958588",
+      "companyId": "CID-T57KTL",
+      "role": "admin",
+      "email": "admin.people@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "crew_people_1796680958588",
+      "password": "crewAdminResetPass2026",
+      "fullname": "Crew People Test",
+      "company": "People Co 1796680958588",
+      "companyId": "CID-T57KTL",
+      "role": "crew",
+      "email": "crew.people@example.com",
+      "cellphone": "555-9876",
+      "folders": [],
+      "approved": true,
+      "active": true
+    },
+    {
+      "username": "crew_denied_1796680958850",
+      "password": "deniedPass123",
+      "fullname": "Denied Crew Candidate",
+      "company": "People Co 1796680958588",
+      "companyId": "CID-T57KTL",
+      "role": "crew",
+      "email": "crew_denied_1796680958850@example.com",
+      "cellphone": "555-4321",
+      "folders": [],
+      "approved": true,
+      "active": true
+    },
+    {
+      "username": "pending_emp_1796680958877",
+      "password": "password123",
+      "fullname": "Pending Employee Person",
+      "company": "People Co 1796680958588",
+      "companyId": "CID-T57KTL",
+      "role": "crew",
+      "email": "emp_1796680958877@testbuild.com",
+      "cellphone": "555-223-9988",
+      "folders": [],
+      "approved": false
+    },
+    {
+      "username": "noteadmin_1796680958588",
+      "password": "password123",
+      "fullname": "Note Admin",
+      "company": "NoteCo_1796680958588",
+      "companyId": "CID-EEE7FJ",
+      "role": "admin",
+      "email": "admin_1796680958588@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "notemgr_1796680958588",
+      "password": "password123",
+      "fullname": "Note Manager",
+      "company": "NoteCo_1796680958588",
+      "companyId": "CID-EEE7FJ",
+      "role": "manager",
+      "email": "mgr_1796680958588@example.com",
+      "cellphone": "",
+      "folders": [
+        {
+          "id": 1796680958914,
+          "name": "Crew Note Project - 100 Main St",
+          "projectName": "Crew Note Project",
+          "workingAddress": "100 Main St",
+          "customerName": "Jane Customer",
+          "customerPhone": "555-1111",
+          "customerBillingAddress": "100 Main St",
+          "customerEmail": "jane@example.com",
+          "contracts": [],
+          "notes": [
+            {
+              "id": 1796680958919,
+              "content": "Initial site preparation required.",
+              "price": "150.00",
+              "uncontract": false,
+              "date": "12/7/2026, 5:02:38 PM",
+              "photos": [],
+              "replies": [
+                {
+                  "id": 1796680958930,
+                  "username": "notecrew_1796680958588",
+                  "fullname": "Note Crew Worker",
+                  "role": "crew",
+                  "content": "Materials have been ordered and will arrive Monday.",
+                  "date": "12/7/2026, 5:02:38 PM"
+                },
+                {
+                  "id": 1796680958933,
+                  "username": "notemgr_1796680958588",
+                  "fullname": "Note Manager",
+                  "role": "manager",
+                  "content": "Great, thanks for the update. Ensure permits are on site.",
+                  "date": "12/7/2026, 5:02:38 PM"
+                }
+              ]
+            }
+          ],
+          "status": "Draft",
+          "paymentStatus": "N/A",
+          "crewsViewContractPayment": false,
+          "crews": [
+            "notecrew_1796680958588"
+          ],
+          "crew": "notecrew_1796680958588"
+        }
+      ],
+      "approved": true,
+      "active": true
+    },
+    {
+      "username": "notecrew_1796680958588",
+      "password": "password123",
+      "fullname": "Note Crew Worker",
+      "company": "NoteCo_1796680958588",
+      "companyId": "CID-EEE7FJ",
+      "role": "crew",
+      "email": "crew_1796680958588@example.com",
+      "cellphone": "555-9090",
+      "folders": [],
+      "approved": true,
+      "active": true
+    },
+    {
+      "username": "mgr_perm_1796680959010",
+      "password": "Password123!",
+      "fullname": "Manager Perm",
+      "company": "CrewPerm Corp 1796680959010",
+      "companyId": "CID-TDGUBH",
+      "role": "admin",
+      "email": "mgr_perm_1796680959010@example.com",
+      "cellphone": "",
+      "folders": [
+        {
+          "id": 1796680959026,
+          "name": "Restricted Project - 100 Secret St",
+          "projectName": "Restricted Project",
+          "workingAddress": "100 Secret St",
+          "customerName": "Jane Client",
+          "customerPhone": "555-1111",
+          "customerBillingAddress": "200 Billing Ave",
+          "customerEmail": "jane@example.com",
+          "contracts": [
+            {
+              "id": 1796680959035,
+              "customer": "Jane Client",
+              "seller": "Manager Perm",
+              "price": 2500,
+              "date": "2026-12-01",
+              "template": "company_default",
+              "phone": "",
+              "email": "",
+              "isChangeOrder": false,
+              "expirationDate": "",
+              "items": [
+                {
+                  "description": "Install cabinets",
+                  "price": 2500
+                }
+              ],
+              "signature": "",
+              "signed": true
+            }
+          ],
+          "notes": [
+            {
+              "id": 1796680959032,
+              "content": "Install cabinets",
+              "price": "2500.00",
+              "uncontract": false,
+              "date": "12/7/2026, 5:02:39 PM",
+              "photos": []
+            },
+            {
+              "id": 1796680959067,
+              "content": "Crew field update 1",
+              "price": null,
+              "uncontract": true,
+              "date": "12/7/2026, 5:02:39 PM",
+              "photos": []
+            },
+            {
+              "id": 1796680959071,
+              "content": "Crew field update 2",
+              "price": null,
+              "uncontract": true,
+              "date": "12/7/2026, 5:02:39 PM",
+              "photos": []
+            },
+            {
+              "id": 1796680959087,
+              "content": "Crew contracted note allowed",
+              "price": "400.00",
+              "uncontract": false,
+              "date": "12/7/2026, 5:02:39 PM",
+              "photos": []
+            }
+          ],
+          "status": "Signed",
+          "paymentStatus": "Deposit Paid",
+          "crewsViewContractPayment": true,
+          "crews": [
+            "crew_perm_1796680959010"
+          ],
+          "crew": "crew_perm_1796680959010",
+          "payments": [
+            {
+              "id": 1796680959038,
+              "amount": 1000,
+              "date": "2026-12-01",
+              "method": "Check",
+              "depositPaidFull": true,
+              "notes": "Initial deposit",
+              "receipts": []
+            }
+          ]
+        }
+      ],
+      "approved": true
+    },
+    {
+      "username": "crew_perm_1796680959010",
+      "password": "Password123!",
+      "fullname": "Crew Perm",
+      "company": "CrewPerm Corp 1796680959010",
+      "companyId": "CID-TDGUBH",
+      "role": "crew",
+      "email": "crew_perm_1796680959010@example.com",
+      "cellphone": "",
+      "folders": [],
+      "approved": true,
+      "active": true
+    },
+    {
+      "username": "admin_status_1796680959283",
+      "password": "Password123!",
+      "fullname": "Admin Status Tester",
+      "company": "Status Test Corp 1796680959283",
+      "companyId": "CID-TTEYHQ",
+      "role": "admin",
+      "email": "admin_status@example.com",
+      "cellphone": "555-0100",
+      "folders": [],
+      "approved": true
+    },
+    {
+      "username": "crew_status_1796680959283",
+      "password": "Password123!",
+      "fullname": "Target Crew Worker",
+      "company": "Status Test Corp 1796680959283",
+      "companyId": "CID-TTEYHQ",
+      "role": "crew",
+      "email": "target_crew@example.com",
+      "cellphone": "555-0200",
+      "folders": [],
+      "approved": true,
+      "active": false,
+      "deactivated": true
     }
   ],
   "companies": {
@@ -9382,6 +10414,118 @@
     "status test corp 1796407448981": {
       "companyId": "CID-7J8WBB",
       "officialName": "Status Test Corp 1796407448981",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "demo company 1796680552053": {
+      "companyId": "CID-FJYYB2",
+      "officialName": "Demo Company 1796680552053",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "acme build 1796680552065": {
+      "companyId": "CID-S98UX8",
+      "officialName": "Acme Build 1796680552065",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "delta corp 1796680552076": {
+      "companyId": "CID-FPME9Z",
+      "officialName": "Delta Corp 1796680552076",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "reset co 1796680552014": {
+      "companyId": "CID-CKYGEG",
+      "officialName": "Reset Co 1796680552014",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "people co 1796680552014": {
+      "companyId": "CID-4ECZQB",
+      "officialName": "People Co 1796680552014",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "noteco_1796680552014": {
+      "companyId": "CID-JEPYEP",
+      "officialName": "NoteCo_1796680552014",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "crewperm corp 1796680552544": {
+      "companyId": "CID-AX7LYX",
+      "officialName": "CrewPerm Corp 1796680552544",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "status test corp 1796680552672": {
+      "companyId": "CID-VNK3Z5",
+      "officialName": "Status Test Corp 1796680552672",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "demo company 1796680958619": {
+      "companyId": "CID-NEWQEC",
+      "officialName": "Demo Company 1796680958619",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "acme build 1796680958629": {
+      "companyId": "CID-6G7NQM",
+      "officialName": "Acme Build 1796680958629",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "delta corp 1796680958634": {
+      "companyId": "CID-MTJ5TH",
+      "officialName": "Delta Corp 1796680958634",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "reset co 1796680958588": {
+      "companyId": "CID-J32K6U",
+      "officialName": "Reset Co 1796680958588",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "people co 1796680958588": {
+      "companyId": "CID-T57KTL",
+      "officialName": "People Co 1796680958588",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "noteco_1796680958588": {
+      "companyId": "CID-EEE7FJ",
+      "officialName": "NoteCo_1796680958588",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "crewperm corp 1796680959010": {
+      "companyId": "CID-TDGUBH",
+      "officialName": "CrewPerm Corp 1796680959010",
+      "logo": "./logo.JPG",
+      "nameCard": "",
+      "tier": "standard"
+    },
+    "status test corp 1796680959283": {
+      "companyId": "CID-TTEYHQ",
+      "officialName": "Status Test Corp 1796680959283",
       "logo": "./logo.JPG",
       "nameCard": "",
       "tier": "standard"

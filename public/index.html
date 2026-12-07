@@ -39,6 +39,7 @@
         <span class="site-title">FieldSync Draft</span>
     </div>
     <div class="header-right">
+        <a href="#help" id="header-help-link" onclick="openHelpPage(); return false;" data-i18n="help" class="help-header-link">Help</a>
         <select id="language-select" onchange="changeLanguage(this.value)" style="margin-right: 15px; padding: 4px 8px; font-size: 13px; border-radius: 4px; border: 1px solid #ccc; background: white; cursor: pointer;">
             <option value="en" selected>English</option>
             <option value="zh">简体中文</option>
@@ -525,6 +526,7 @@
             <span style="font-size: 13px; font-weight: 600; color: #475569;" data-i18n="remaining_balance">Remaining Balance:</span>
             <span id="remaining-balance-value" style="font-size: 13px; font-weight: 700; color: #0f172a;">$0.00</span>
         </div>
+        <button type="button" id="work-status-help-btn" onclick="openHelpPage()" data-i18n="status_flow_help_btn" style="padding: 6px 12px; font-size: 12.5px; border-radius: 6px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-weight: 600; cursor: pointer;">? Status &amp; Payment Flow</button>
     </div>
     
     <div id="termination-doc-display" class="hidden" style="margin-bottom: 20px; background: #fff5f5; border: 1px solid #fee2e2; border-radius: 8px; padding: 15px; max-width: 600px;">
@@ -899,6 +901,17 @@
             <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; border-top: 1px solid #f1f5f9; padding-top: 15px;">
                 <button onclick="confirmVoidAndCreateContract()" style="padding: 8px 16px; font-size: 13px; font-weight: 600; border-radius: 6px; background: #ef4444; color: white; border: none; cursor: pointer;">Yes</button>
                 <button onclick="closeVoidWarningModal()" style="padding: 8px 16px; font-size: 13px; font-weight: 600; border-radius: 6px; background: #64748b; color: white; border: none; cursor: pointer;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="help-view" class="hidden">
+        <div class="help-page-wrap">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+                <button type="button" id="help-back-btn" onclick="goBackFromHelp()" class="btn-primary" data-i18n="back">← Back</button>
+            </div>
+            <div id="help-page-content">
+                <!-- Dynamically rendered in selected language by renderHelpPage() -->
             </div>
         </div>
     </div>
