@@ -1982,17 +1982,99 @@ function goBackFromHelp() {
     navigate(username ? 'dashboard' : 'login');
 }
 
+let currentHelpRoleFilter = 'all';
+
+function setHelpRoleFilter(roleFilter) {
+    currentHelpRoleFilter = roleFilter || 'all';
+    renderHelpPage();
+}
+
 function renderHelpPage() {
     const container = document.getElementById('help-page-content');
     if (!container) return;
 
     const lang = localStorage.getItem('lang') || 'en';
+    const loggedInRole = (sessionStorage.getItem('role') || '').toLowerCase();
 
     const copy = {
         en: {
-            heroTitle: 'Contract Status & Payment Status Flow Guide',
-            heroSubtitle: 'Understand how project contract statuses, signatures, change orders, payment statuses, and remaining balance work together in FieldSync.',
-            contractTitle: '1. Contract & Project Status Flow',
+            heroTitle: 'FieldSync Help Guide: Workflows by Role, Contracts & Payments',
+            heroSubtitle: 'Step-by-step workflows for Admin, Manager, and Crew roles, plus how contract statuses, payment statuses, and remaining balance flow in FieldSync.',
+            roleWorkflowTitle: '1. Workflow by Role (Admin, Manager, Crew)',
+            roleWorkflowSub: 'Select a role below or view all three to see each role\'s exact workflow and permissions.',
+            tabAll: 'All Roles',
+            tabAdmin: 'Admin',
+            tabManager: 'Manager',
+            tabCrew: 'Crew',
+            yourRoleBadge: 'Your Role',
+            roleWorkflows: [
+                {
+                    key: 'admin',
+                    cls: 'role-admin',
+                    pill: 'pill-red',
+                    badge: 'Admin',
+                    subtitle: 'Company Owner & Full Workspace Administrator',
+                    track: [
+                        { title: 'Create Company', sub: 'Get Company ID', cls: 'node-red' },
+                        { title: 'Company Info', sub: 'Logo & Branding', cls: 'node-slate' },
+                        { title: 'Approve People', sub: 'Roles & Status', cls: 'node-blue' },
+                        { title: 'Assign Projects', sub: 'Managers & Crews', cls: 'node-indigo' },
+                        { title: 'Contracts & Pay', sub: 'Full Oversight', cls: 'node-green' }
+                    ],
+                    steps: [
+                        '<b>Sign Up &amp; Company Setup:</b> Register as <b>Admin</b> (email required). Choose <b>Create New Company (First Admin)</b> to generate your unique <b>Company ID</b> (e.g., <code>CID-XXXXXX</code>), or join an existing company as a second Admin.',
+                        '<b>Configure Company Branding:</b> Open <b>Admin Console → Company Info</b> to upload your Company Logo, Official Company Name, and Company Name Card (used automatically on all Contract PDFs).',
+                        '<b>Manage People &amp; Approvals:</b> Share your Company ID so Managers and Crew can register. In <b>Admin Console → People</b> (or the Pending banner on Projects), <b>Approve</b> or <b>Deny</b> requests (denied users show as <b>Deactive</b> and cannot log in), change any employee\'s role (<b>Admin / Manager / Crew</b>), <b>Activate / Deactivate</b> accounts, or click <b>Reset Password</b> to send a password reset link email.',
+                        '<b>Oversee Projects &amp; Team Assignments:</b> Create projects (<b>+ Add Project</b>), control whether <b>"Crews can view contract and payment"</b> is enabled, reassign Project Managers, and assign/unassign Crew members.',
+                        '<b>Full Contract, Payment &amp; Status Control:</b> Open any company project to manage notes (toggle <i>Include / Exclude from Contract</i>), create Contracts &amp; Change Orders, record Payments, and update Project Status &amp; Payment Status.'
+                    ],
+                    note: '<b>Permissions Summary:</b> Full access across all company projects, people, branding, contracts, payments, and note pricing.'
+                },
+                {
+                    key: 'manager',
+                    cls: 'role-manager',
+                    pill: 'pill-blue',
+                    badge: 'Manager',
+                    subtitle: 'Project Lead — Projects, Contracts, Payments & Crew Coordination',
+                    track: [
+                        { title: 'Sign Up', sub: 'With Company ID', cls: 'node-slate' },
+                        { title: 'Create Project', sub: 'Set Crew Access', cls: 'node-blue' },
+                        { title: 'Add Notes', sub: 'Scope & Prices', cls: 'node-indigo' },
+                        { title: 'Create Contract', sub: 'Sign / Email Link', cls: 'node-emerald' },
+                        { title: 'Track Payments', sub: 'Balance & Done', cls: 'node-green' }
+                    ],
+                    steps: [
+                        '<b>Sign Up &amp; Get Approved:</b> Register as <b>Manager</b> using your email and your company\'s <b>Company ID</b>. Once approved by an Admin, log in with your <b>Username or Email</b>.',
+                        '<b>Create Projects &amp; Assign Crews:</b> Click <b>+ Add Project</b> on Dashboard to enter project and customer details, choose whether <b>"Crews can view contract and payment"</b>, and open <b>Project Console</b> to assign Crew members to your projects.',
+                        '<b>Document Notes &amp; Line-Item Prices:</b> Inside a project (<code>#work</code>), click <b>Add New Notes</b> to add work descriptions, photos/videos, and optional item prices. Check <b>Uncontract Notes</b> (or toggle <i>Exclude from Contract</i>) for internal/non-billable notes.',
+                        '<b>Create Contracts &amp; Change Orders:</b> Click <b>Add Contract</b> → review contracted notes (Step 1) → enter contract details &amp; preview PDF (Step 2) → collect signature via <b>Sign Here</b> or <b>Sign Later with Link</b> (emails the customer). Use <b>Add Change Order</b> for extra work or <b>Add Contract</b> in <b>Signed_Unpaid</b> to VOID and replace a contract.',
+                        '<b>Record Payments &amp; Close Out:</b> Click <b>+ Add Payment</b> to record one or multiple payments with receipts. Checking <b>Deposit Paid Full</b> automatically switches Payment Status to <b>Deposit Paid</b>. Update Project Status (<code>In-Progress</code> → <code>Remaining Balance</code> → <code>Done</code>, or <code>Terminated</code>) and mark Payment Status <b>Paid in Full</b> when Remaining Balance reaches <code>$0.00</code>.'
+                    ],
+                    note: '<b>Permissions Summary:</b> Manages own projects, crew assignments, notes, contracts, change orders, payments, and project/payment statuses. Cannot access Admin Console (People / Company Info).'
+                },
+                {
+                    key: 'crew',
+                    cls: 'role-crew',
+                    pill: 'pill-emerald',
+                    badge: 'Crew',
+                    subtitle: 'Field Team — Assigned Projects, Field Notes & Photo/Video Updates',
+                    track: [
+                        { title: 'Sign Up', sub: 'With Company ID', cls: 'node-slate' },
+                        { title: 'Admin Approves', sub: 'Account Active', cls: 'node-blue' },
+                        { title: 'Open Project', sub: 'Assigned Only', cls: 'node-indigo' },
+                        { title: 'Add Field Notes', sub: 'Photos & Replies', cls: 'node-emerald' }
+                    ],
+                    steps: [
+                        '<b>Sign Up &amp; Get Approved:</b> Register as <b>Crew</b> using your email and your company\'s <b>Company ID</b>. Once approved by an Admin, sign in using your <b>Username or Email</b>.',
+                        '<b>View Assigned Projects:</b> Your Dashboard lists only the projects assigned to you by an Admin or Manager. Click a project card to open its work page.',
+                        '<b>When "Crews can view contract and payment" is OFF (Default):</b> Contracts, Payments, Remaining Balance, and Note Prices are <b>hidden</b>. You can read project notes (without prices), reply to Manager/Admin threads, and click <b>Add New Notes</b> to post field updates &amp; photos/videos — all added notes are automatically saved as <b>Uncontracted</b> with no price.',
+                        '<b>When "Crews can view contract and payment" is ON:</b> You can additionally view Contracts (PDFs), Payments, Remaining Balance, and Note Prices on that project, and add notes with optional prices.',
+                        '<b>Status Updates:</b> Project Status and Payment Status are read-only for Crew. Use note replies and photo/video uploads to keep your Manager and Admin updated on site progress.'
+                    ],
+                    note: '<b>Permissions Summary:</b> Sees only assigned projects. Financial visibility and contracted note creation are controlled per project by the <b>"Crews can view contract and payment"</b> checkbox.'
+                }
+            ],
+            contractTitle: '2. Contract & Project Status Flow',
             contractSub: 'Every project starts in Draft and moves through contract creation, client signature, active work, and completion.',
             nodes: [
                 { title: 'Draft', sub: 'Initial project', cls: 'node-slate' },
@@ -2029,7 +2111,7 @@ function renderHelpPage() {
                 '<b>Void Contract:</b> Superseded contract struck through when replaced.',
                 '<b>Termination Doc:</b> Signed termination record attached when a project is terminated.'
             ],
-            paymentTitle: '2. Payment Status & Remaining Balance Flow',
+            paymentTitle: '3. Payment Status & Remaining Balance Flow',
             paymentSub: 'Track deposits, partial payments, receipts, and real-time remaining balance independently from work progress.',
             paymentNodes: [
                 { title: 'N/A', sub: 'Default initial', cls: 'node-slate' },
@@ -2049,18 +2131,86 @@ function renderHelpPage() {
                 '<b>Multiple Payments Supported:</b> Record as many payments as needed (Cash, Credit Card, Check, Zelle, Bank Transfer) with optional receipt photos or PDFs. Every payment is summed and deducted.',
                 '<b>Change Orders Included:</b> Non-void base contracts and change orders are added together. Void contracts are excluded.',
                 '<b>Before a Contract Exists:</b> If no active contract exists yet, Remaining Balance estimates from contracted notes only — <b>Uncontracted</b> notes are always excluded.'
-            ],
-            roleTitle: '3. Role Access Quick Reference',
-            roleRows: [
-                { role: 'Admin & Manager', desc: 'Can update Project Status and Payment Status, create contracts/change orders, record payments, view all note prices, and include/exclude notes from contracts.' },
-                { role: 'Crew (with "Crews can view contract and payment" ON)', desc: 'Can view assigned projects, contracts, payments, remaining balance, and note prices, and add notes normally.' },
-                { role: 'Crew (with "Crews can view contract and payment" OFF)', desc: 'Can view assigned projects and notes (without prices), reply to notes, and add <b>Uncontracted</b> field notes without prices. Contracts, payments, and remaining balance are hidden.' }
             ]
         },
         zh: {
-            heroTitle: '合同状态与付款状态流程指南',
-            heroSubtitle: '了解 FieldSync 中项目合同状态、客户签名、变更单、付款状态及剩余尾款（Remaining Balance）的完整流转方式。',
-            contractTitle: '1. 合同与项目状态流程',
+            heroTitle: 'FieldSync 帮助指南：角色工作流、合同与付款状态',
+            heroSubtitle: '按角色（管理员 Admin、经理 Manager、员工 Crew）了解操作流程，并掌握合同状态、付款状态及剩余尾款的完整流转规则。',
+            roleWorkflowTitle: '1. 按角色划分的工作流程（Admin / Manager / Crew）',
+            roleWorkflowSub: '选择下方角色标签或查看全部角色，了解每个角色的完整操作步骤与权限。',
+            tabAll: '全部角色',
+            tabAdmin: '管理员 (Admin)',
+            tabManager: '经理 (Manager)',
+            tabCrew: '员工 (Crew)',
+            yourRoleBadge: '当前角色',
+            roleWorkflows: [
+                {
+                    key: 'admin',
+                    cls: 'role-admin',
+                    pill: 'pill-red',
+                    badge: 'Admin (管理员)',
+                    subtitle: '公司负责人与全局控制台管理员',
+                    track: [
+                        { title: '创建公司', sub: '生成公司 ID', cls: 'node-red' },
+                        { title: '公司品牌设置', sub: 'Logo 与名片', cls: 'node-slate' },
+                        { title: '人员审批管理', sub: '角色与启停', cls: 'node-blue' },
+                        { title: '指派项目成员', sub: '经理与施工队', cls: 'node-indigo' },
+                        { title: '合同与收款', sub: '全局管理', cls: 'node-green' }
+                    ],
+                    steps: [
+                        '<b>注册并创建公司：</b>选择 <b>Admin</b> 角色注册（需填写电子邮箱）。选择<b>创建新公司（首位管理员）</b>获取专属<b>公司 ID</b>（如 <code>CID-XXXXXX</code>），或使用已有公司 ID 加入成为次要管理员。',
+                        '<b>配置公司品牌信息：</b>进入 <b>Admin Console → Company Info</b> 设置公司正式名称、Logo 和名片信息（自动用于所有合同 PDF 模板）。',
+                        '<b>审批与管理员工：</b>将公司 ID 分享给经理和员工注册。在 <b>Admin Console → People</b>（或 Projects 页的待审批区）中<b>批准/拒绝</b>申请（拒绝后显示为 <b>Deactive</b> 且无法登录），可直接在列表中修改员工角色（<b>Admin / Manager / Crew</b>）、<b>启用/禁用</b>账号，或点击 <b>Reset Password</b> 发送密码重置邮件。',
+                        '<b>项目管理与人员分配：</b>可新建项目（<b>+ Add Project</b>）、设置是否允许<b>“施工队可查看合同和付款”</b>、重新分配项目经理以及指派/调整施工队成员。',
+                        '<b>全权限合同与付款控制：</b>可打开公司内任意项目，管理备注（切换是否计入合同）、生成合同与变更单、记录多笔付款以及更新项目状态与付款状态。'
+                    ],
+                    note: '<b>权限总结：</b>拥有本公司所有项目、人员管理、公司信息、合同、收款与备注价格的全部权限。'
+                },
+                {
+                    key: 'manager',
+                    cls: 'role-manager',
+                    pill: 'pill-blue',
+                    badge: 'Manager (经理)',
+                    subtitle: '项目负责人 — 项目创建、合同签约、收款与施工队协作',
+                    track: [
+                        { title: '注册账号', sub: '填写公司 ID', cls: 'node-slate' },
+                        { title: '创建项目', sub: '配置员工权限', cls: 'node-blue' },
+                        { title: '记录备注', sub: '施工项与价格', cls: 'node-indigo' },
+                        { title: '生成合同', sub: '当面/邮件签字', cls: 'node-emerald' },
+                        { title: '收款结案', sub: '尾款与完工', cls: 'node-green' }
+                    ],
+                    steps: [
+                        '<b>注册并等待审批：</b>使用电子邮箱和<b>公司 ID</b> 注册 <b>Manager</b> 账号。管理员批准后，可使用<b>用户名或邮箱</b>登录。',
+                        '<b>创建项目并指派施工队：</b>在仪表盘点击 <b>+ Add Project</b> 填写项目与客户资料、选择是否开启<b>“施工队可查看合同和付款”</b>，并在 <b>Project Console</b> 中为项目分配员工（Crew）。',
+                        '<b>编写备注与报价：</b>进入项目（<code>#work</code>）点击 <b>Add New Notes</b> 记录施工内容、上传照片/视频并填写单项价格。不计入合同的内部备注可勾选 <b>Uncontract Notes</b>（或后续点击<i>移出/加入合同</i>）。',
+                        '<b>创建合同与变更单：</b>点击 <b>Add Contract</b> → 核对合同备注（第1步）→ 填写合同信息并预览 PDF（第2步）→ 选择<b>当面签字（Sign Here）</b>或<b>邮件远程签字（Sign Later with Link）</b>。后续增项可使用 <b>Add Change Order</b>，在 <b>Signed_Unpaid</b> 下点击 <b>Add Contract</b> 可作废旧合同并重签。',
+                        '<b>记录收款与更新状态：</b>点击 <b>+ Add Payment</b> 添加一笔或多笔付款及收据；勾选 <b>Deposit Paid Full</b> 会自动将付款状态更新为 <b>Deposit Paid</b>。随进度更新项目状态（<code>In-Progress</code> → <code>Remaining Balance</code> → <code>Done</code>，或 <code>Terminated</code>），尾款归零后标记 <b>Paid in Full</b>。'
+                    ],
+                    note: '<b>权限总结：</b>负责自己名下项目的施工队分配、备注报价、合同/变更单、收款记录和状态更新；不可进入 Admin Console（人员与公司信息管理）。'
+                },
+                {
+                    key: 'crew',
+                    cls: 'role-crew',
+                    pill: 'pill-emerald',
+                    badge: 'Crew (员工)',
+                    subtitle: '现场施工人员 — 查看指派项目、现场记录与照片反馈',
+                    track: [
+                        { title: '注册账号', sub: '填写公司 ID', cls: 'node-slate' },
+                        { title: '等待审批', sub: '管理员启用', cls: 'node-blue' },
+                        { title: '进入项目', sub: '仅限已指派', cls: 'node-indigo' },
+                        { title: '现场备注', sub: '照片与回复', cls: 'node-emerald' }
+                    ],
+                    steps: [
+                        '<b>注册并等待审批：</b>使用电子邮箱和<b>公司 ID</b> 注册 <b>Crew</b> 账号。管理员批准后，可使用<b>用户名或邮箱</b>登录。',
+                        '<b>查看被指派的项目：</b>仪表盘仅展示管理员或经理指派给您的项目，点击项目卡片即可进入项目页。',
+                        '<b>未开启“施工队可查看合同和付款”时（默认）：</b>合同、付款、剩余尾款和备注价格均<b>隐藏</b>。您可查看不含价格的备注、在备注下回复经理/管理员，并点击 <b>Add New Notes</b> 上传现场进度文字与照片/视频——新增备注会自动锁定为<b>非合同备注（Uncontracted）</b>且无价格字段。',
+                        '<b>开启“施工队可查看合同和付款”时：</b>可同时查看该项目的合同 PDF、收款记录、剩余尾款及备注价格，并正常添加备注。',
+                        '<b>进度沟通：</b>项目状态与付款状态对员工为只读；请通过备注回复和现场照片/视频向经理和管理员同步施工进展。'
+                    ],
+                    note: '<b>权限总结：</b>仅可访问被分配的项目；合同/付款可见性及是否可添加合同备注由项目上的<b>“施工队可查看合同和付款”</b>开关决定。'
+                }
+            ],
+            contractTitle: '2. 合同与项目状态流程',
             contractSub: '每个项目从草稿（Draft）开始，依次流转至发送客户、签名、施工与完工。',
             nodes: [
                 { title: 'Draft (草稿)', sub: '新建项目默认', cls: 'node-slate' },
@@ -2097,7 +2247,7 @@ function renderHelpPage() {
                 '<b>Void Contract（作废合同）：</b>被新合同替换后标记为作废的旧合同。',
                 '<b>Termination Doc（终止协议）：</b>项目终止时生成的带签名 PDF 文件。'
             ],
-            paymentTitle: '2. 付款状态与剩余尾款流程',
+            paymentTitle: '3. 付款状态与剩余尾款流程',
             paymentSub: '独立跟踪定金、多笔收款、收据凭证以及实时剩余尾款。',
             paymentNodes: [
                 { title: 'N/A', sub: '初始默认', cls: 'node-slate' },
@@ -2117,18 +2267,86 @@ function renderHelpPage() {
                 '<b>支持多笔付款：</b>可添加任意笔数的收款（现金、信用卡、支票、Zelle、银行转账）并上传收据图片/PDF，所有付款会自动累计扣除。',
                 '<b>包含变更单：</b>所有未作废（non-void）的主合同与变更单金额会自动相加；作废合同不计入。',
                 '<b>尚无合同时：</b>若项目尚未生成有效合同，则按合同备注金额估算，标记为 <b>Uncontracted</b> 的备注始终不计入。'
-            ],
-            roleTitle: '3. 角色权限速览',
-            roleRows: [
-                { role: '管理员 (Admin) 与 经理 (Manager)', desc: '可修改项目状态和付款状态、创建合同/变更单、记录收款、查看所有备注价格以及设置备注是否计入合同。' },
-                { role: '员工 (Crew) — 开启“可查看合同和付款”', desc: '可查看被分配项目的合同、付款、剩余尾款和备注价格，并正常添加备注。' },
-                { role: '员工 (Crew) — 关闭“可查看合同和付款”', desc: '仅可查看项目备注（不显示价格）、回复备注并添加不含价格的<b>非合同备注（Uncontracted）</b>；合同、付款与剩余尾款均隐藏。' }
             ]
         },
         es: {
-            heroTitle: 'Guía de Flujo de Estado de Contratos y Pagos',
-            heroSubtitle: 'Comprenda cómo funcionan los estados de contratos, firmas, órdenes de cambio, estados de pago y el saldo pendiente en FieldSync.',
-            contractTitle: '1. Flujo de Estado del Proyecto y Contrato',
+            heroTitle: 'Guía de Ayuda FieldSync: Flujos por Rol, Contratos y Pagos',
+            heroSubtitle: 'Flujos paso a paso para Admin, Manager y Crew, además de cómo funcionan los estados de contrato, pagos y saldo pendiente.',
+            roleWorkflowTitle: '1. Flujo de Trabajo por Rol (Admin, Manager, Crew)',
+            roleWorkflowSub: 'Seleccione un rol abajo o vea los tres para conocer los pasos y permisos exactos de cada rol.',
+            tabAll: 'Todos los Roles',
+            tabAdmin: 'Admin',
+            tabManager: 'Manager',
+            tabCrew: 'Crew',
+            yourRoleBadge: 'Tu Rol',
+            roleWorkflows: [
+                {
+                    key: 'admin',
+                    cls: 'role-admin',
+                    pill: 'pill-red',
+                    badge: 'Admin',
+                    subtitle: 'Propietario de Empresa y Administrador Total',
+                    track: [
+                        { title: 'Crear Empresa', sub: 'Obtener Company ID', cls: 'node-red' },
+                        { title: 'Marca Empresa', sub: 'Logo y Tarjeta', cls: 'node-slate' },
+                        { title: 'Gestionar Equipo', sub: 'Aprobar y Roles', cls: 'node-blue' },
+                        { title: 'Asignar Obras', sub: 'Managers y Crews', cls: 'node-indigo' },
+                        { title: 'Contratos y Pagos', sub: 'Control Total', cls: 'node-green' }
+                    ],
+                    steps: [
+                        '<b>Registro y Creación de Empresa:</b> Regístrese como <b>Admin</b> (correo obligatorio). Elija <b>Crear Nueva Empresa</b> para obtener su <b>Company ID</b> (<code>CID-XXXXXX</code>) o únase como segundo Admin.',
+                        '<b>Configurar Marca de Empresa:</b> En <b>Admin Console → Company Info</b> suba el logotipo, nombre oficial y tarjeta de empresa para los PDF de contratos.',
+                        '<b>Aprobar y Administrar Personal:</b> Comparta su Company ID. En <b>Admin Console → People</b> puede <b>Aprobar/Denegar</b> registros, cambiar el rol de cualquier empleado (<b>Admin / Manager / Crew</b>), <b>Activar/Desactivar</b> cuentas o enviar correos de <b>Reset Password</b>.',
+                        '<b>Supervisar Proyectos y Asignaciones:</b> Cree proyectos (<b>+ Add Project</b>), active o desactive <b>"Crews can view contract and payment"</b>, reasigne gerentes y asigne cuadrillas.',
+                        '<b>Control Completo de Contratos y Pagos:</b> Acceso total a notas, precios, contratos, órdenes de cambio, pagos y estados de proyecto y pago.'
+                    ],
+                    note: '<b>Resumen de Permisos:</b> Acceso completo a todos los proyectos, personal, marca, contratos, pagos y precios de la empresa.'
+                },
+                {
+                    key: 'manager',
+                    cls: 'role-manager',
+                    pill: 'pill-blue',
+                    badge: 'Manager',
+                    subtitle: 'Líder de Proyecto — Obras, Contratos, Pagos y Coordinación',
+                    track: [
+                        { title: 'Registrarse', sub: 'Con Company ID', cls: 'node-slate' },
+                        { title: 'Crear Proyecto', sub: 'Acceso de Crew', cls: 'node-blue' },
+                        { title: 'Notas y Precios', sub: 'Alcance de Obra', cls: 'node-indigo' },
+                        { title: 'Crear Contrato', sub: 'Firmar / Enlace', cls: 'node-emerald' },
+                        { title: 'Pagos y Cierre', sub: 'Saldo y Done', cls: 'node-green' }
+                    ],
+                    steps: [
+                        '<b>Registro y Aprobación:</b> Regístrese como <b>Manager</b> con su correo y <b>Company ID</b>. Tras la aprobación del Admin, inicie sesión con <b>Usuario o Correo</b>.',
+                        '<b>Crear Proyectos y Asignar Crews:</b> Use <b>+ Add Project</b>, configure si los crews pueden ver contratos y pagos, y asigne cuadrillas desde <b>Project Console</b>.',
+                        '<b>Notas y Precios por Ítem:</b> En el proyecto (<code>#work</code>), use <b>Add New Notes</b> con descripción, fotos/videos y precios; marque <b>Uncontract Notes</b> para notas internas.',
+                        '<b>Contratos y Órdenes de Cambio:</b> Use <b>Add Contract</b> → revise notas contractuales → previsualice PDF → <b>Sign Here</b> o <b>Sign Later with Link</b>. Use <b>Add Change Order</b> para trabajos adicionales.',
+                        '<b>Registrar Pagos y Completar:</b> Use <b>+ Add Payment</b> (con <b>Deposit Paid Full</b> para cambiar automáticamente a <b>Deposit Paid</b>), actualice el estado del proyecto hasta <b>Done</b> y marque <b>Paid in Full</b> cuando el saldo sea <code>$0.00</code>.'
+                    ],
+                    note: '<b>Resumen de Permisos:</b> Gestiona sus proyectos, asignación de cuadrillas, notas, contratos, pagos y estados. No tiene acceso a Admin Console.'
+                },
+                {
+                    key: 'crew',
+                    cls: 'role-crew',
+                    pill: 'pill-emerald',
+                    badge: 'Crew',
+                    subtitle: 'Equipo de Campo — Proyectos Asignados, Notas y Fotos',
+                    track: [
+                        { title: 'Registrarse', sub: 'Con Company ID', cls: 'node-slate' },
+                        { title: 'Aprobación Admin', sub: 'Cuenta Activa', cls: 'node-blue' },
+                        { title: 'Abrir Proyecto', sub: 'Solo Asignados', cls: 'node-indigo' },
+                        { title: 'Notas de Campo', sub: 'Fotos y Respuestas', cls: 'node-emerald' }
+                    ],
+                    steps: [
+                        '<b>Registro y Aprobación:</b> Regístrese como <b>Crew</b> con su correo y <b>Company ID</b>. Una vez aprobado por el Admin, inicie sesión con <b>Usuario o Correo</b>.',
+                        '<b>Ver Proyectos Asignados:</b> El panel muestra únicamente los proyectos asignados a usted.',
+                        '<b>Con "Crews can view contract and payment" DESACTIVADO (por defecto):</b> Contratos, pagos, saldo pendiente y precios de notas permanecen <b>ocultos</b>. Puede leer notas sin precios, responder mensajes y subir notas de campo/fotos que se guardan automáticamente como <b>Uncontracted</b> sin precio.',
+                        '<b>Con "Crews can view contract and payment" ACTIVADO:</b> También puede ver contratos, pagos, saldo pendiente y precios de notas en ese proyecto.',
+                        '<b>Seguimiento:</b> Los estados de proyecto y pago son de solo lectura para Crew; utilice notas y fotos para reportar avances.'
+                    ],
+                    note: '<b>Resumen de Permisos:</b> Solo ve proyectos asignados; la visibilidad financiera depende de la opción <b>"Crews can view contract and payment"</b> de cada proyecto.'
+                }
+            ],
+            contractTitle: '2. Flujo de Estado del Proyecto y Contrato',
             contractSub: 'Cada proyecto comienza en Borrador (Draft) y avanza por envío, firma del cliente, ejecución y finalización.',
             nodes: [
                 { title: 'Draft', sub: 'Proyecto inicial', cls: 'node-slate' },
@@ -2165,7 +2383,7 @@ function renderHelpPage() {
                 '<b>Void Contract:</b> Contrato anterior anulado al emitir un reemplazo.',
                 '<b>Termination Doc:</b> Registro firmado de terminación del proyecto.'
             ],
-            paymentTitle: '2. Flujo de Estado de Pago y Saldo Pendiente',
+            paymentTitle: '3. Flujo de Estado de Pago y Saldo Pendiente',
             paymentSub: 'Registre depósitos, pagos parciales, recibos y consulte el saldo pendiente en tiempo real.',
             paymentNodes: [
                 { title: 'N/A', sub: 'Inicial', cls: 'node-slate' },
@@ -2185,12 +2403,6 @@ function renderHelpPage() {
                 '<b>Múltiples Pagos:</b> Puede agregar todos los pagos necesarios (Efectivo, Tarjeta, Cheque, Zelle, Transferencia) con fotos o PDFs de recibos.',
                 '<b>Órdenes de Cambio Incluidas:</b> Suma contratos activos y órdenes de cambio; excluye contratos anulados (VOID).',
                 '<b>Antes del Contrato:</b> Si aún no hay contrato activo, calcula con las notas contractuales y excluye las notas <b>Uncontracted</b>.'
-            ],
-            roleTitle: '3. Permisos por Rol',
-            roleRows: [
-                { role: 'Admin y Manager', desc: 'Pueden actualizar estados de proyecto y pago, crear contratos, registrar pagos y ver precios.' },
-                { role: 'Crew (con permiso de ver contrato y pago ACTIVADO)', desc: 'Puede ver contratos, pagos, saldo pendiente y precios de notas en proyectos asignados.' },
-                { role: 'Crew (con permiso DESACTIVADO)', desc: 'Solo ve notas sin precios y únicamente puede agregar notas <b>Uncontracted</b> sin precio. Contratos, pagos y saldo están ocultos.' }
             ]
         }
     };
@@ -2211,10 +2423,54 @@ function renderHelpPage() {
         ${idx < nodes.length - 1 ? '<span class="flow-arrow">→</span>' : ''}
     `).join('');
 
+    const visibleRoles = currentHelpRoleFilter === 'all'
+        ? c.roleWorkflows
+        : c.roleWorkflows.filter(rw => rw.key === currentHelpRoleFilter);
+
     container.innerHTML = `
         <div class="help-hero">
             <h2>${c.heroTitle}</h2>
             <p>${c.heroSubtitle}</p>
+        </div>
+
+        <div class="help-card" id="help-role-workflows-section">
+            <h3>👥 ${c.roleWorkflowTitle}</h3>
+            <p class="help-subtitle">${c.roleWorkflowSub}</p>
+
+            <div class="help-role-tabs">
+                <button type="button" class="help-role-tab ${currentHelpRoleFilter === 'all' ? 'active' : ''}" onclick="setHelpRoleFilter('all')">${c.tabAll}</button>
+                <button type="button" class="help-role-tab ${currentHelpRoleFilter === 'admin' ? 'active' : ''}" onclick="setHelpRoleFilter('admin')">${c.tabAdmin}</button>
+                <button type="button" class="help-role-tab ${currentHelpRoleFilter === 'manager' ? 'active' : ''}" onclick="setHelpRoleFilter('manager')">${c.tabManager}</button>
+                <button type="button" class="help-role-tab ${currentHelpRoleFilter === 'crew' ? 'active' : ''}" onclick="setHelpRoleFilter('crew')">${c.tabCrew}</button>
+            </div>
+
+            <div class="role-workflow-grid">
+                ${visibleRoles.map(rw => `
+                    <div class="role-workflow-card ${rw.cls}" id="help-role-card-${rw.key}">
+                        <div class="role-workflow-header">
+                            <div class="role-workflow-title">
+                                <span class="status-pill ${rw.pill}">${rw.badge}</span>
+                                <span>${rw.subtitle}</span>
+                            </div>
+                            ${loggedInRole === rw.key ? `<span class="trigger-tag trigger-both">${c.yourRoleBadge}</span>` : ''}
+                        </div>
+                        <div class="role-workflow-body">
+                            <div class="flow-track" style="margin-bottom: 12px; padding: 12px;">
+                                ${renderFlowTrack(rw.track)}
+                            </div>
+                            <ol class="role-steps-list">
+                                ${rw.steps.map((step, i) => `
+                                    <li>
+                                        <span class="role-step-num">${i + 1}</span>
+                                        <div>${step}</div>
+                                    </li>
+                                `).join('')}
+                            </ol>
+                            <div class="role-summary-box">${rw.note}</div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
         </div>
 
         <div class="help-card">
@@ -2294,22 +2550,6 @@ function renderHelpPage() {
                 <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; color: #334155; display: flex; flex-direction: column; gap: 6px;">
                     ${c.formulaNotes.map(note => `<li>${note}</li>`).join('')}
                 </ul>
-            </div>
-        </div>
-
-        <div class="help-card">
-            <h3>👥 ${c.roleTitle}</h3>
-            <div class="help-table-wrap">
-                <table class="help-table">
-                    <tbody>
-                        ${c.roleRows.map(r => `
-                            <tr>
-                                <td style="width: 280px; font-weight: 700; color: #0f172a;">${r.role}</td>
-                                <td>${r.desc}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
             </div>
         </div>
     `;

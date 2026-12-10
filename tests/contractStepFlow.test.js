@@ -166,6 +166,9 @@ describe('Add Contract Step 1 (Review & Add Notes) Flow Tests', () => {
         expect(scriptJs).toContain('function openHelpPage(');
         expect(scriptJs).toContain('function goBackFromHelp(');
         expect(scriptJs).toContain('function renderHelpPage(');
+        expect(scriptJs).toContain('function setHelpRoleFilter(');
+        expect(scriptJs).toContain('help-role-workflows-section');
+        expect(scriptJs).toContain('help-role-card-');
         expect(scriptJs).toContain('help-contract-flow-diagram');
         expect(scriptJs).toContain('help-payment-flow-diagram');
         expect(scriptJs).toContain('Deposit Paid Full');
